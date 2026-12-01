@@ -3,6 +3,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+node_modules/
 /.opencode/plugins/analyzer/data.sqlite
 /.opencode/plugins/analyzer/data.sqlite-shm
 /.opencode/plugins/analyzer/data.sqlite-wal

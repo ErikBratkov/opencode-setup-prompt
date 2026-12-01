@@ -12,11 +12,10 @@ repos:
   - repo: local
     hooks:
       - id: skill-frontmatter
-        name: skill frontmatter has name and description
-        entry: '\A---\r?\n(?=[\s\S]*?^name:[ \t]*\S[^\r\n]*$)(?=[\s\S]*?^description:[ \t]*\S[^\r\n]*$)[\s\S]*?^---[ \t]*$'
-        language: pygrep
+        name: skill frontmatter is valid YAML
+        entry: node scripts/validate-skill-frontmatter.mjs
+        language: system
         files: ^templates/skills/[^/]+/SKILL\.md$
-        args: [--multiline, --negate]
       - id: no-placeholders
         name: no placeholders in templates and skills
         entry: '(# here|\bTODO\b|^\s*\.\.\.\s*$)'

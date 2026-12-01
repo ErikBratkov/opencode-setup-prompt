@@ -3,6 +3,8 @@
 This OpenCode V2 plugin listens to OpenCode session events through the plugin
 event API and runs the configured hook entries. It reads `hooks.yml` from this
 directory. Configuration is YAML only; no external package is required.
+`index.ts` contains the event runtime and imports the strict YAML parser from
+`config.ts`; keep both files together when installing or updating the plugin.
 
 ## Configure hooks
 

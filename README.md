@@ -35,8 +35,15 @@ calls are backfilled when saved events contain an exact match. Unmatched calls
 remain unnamed and are counted in `toolNameCoverage`. If used with a cloud
 model, analysis results may be sent to that provider.
 
+The plugin source is split into `index.ts`, `events.ts`, `shared.ts`,
+`migrations.ts`, `event-write.ts`, `analytics.ts`, and `store.ts`; keep the files
+together when installing or updating it.
+
 ### Hooks
 
 Install interactively by choosing **Yes**, or explicitly request `Install Hooks.` in unattended setup. Configuration and plugin files live in `.opencode/plugins/hooks/`.
 
 Hooks are disabled by default. Configure events and actions in `hooks.yml`, then set `enabled: true`; reload OpenCode with `/reload`. Hook prompts and commands run in the triggering session, so their turns appear in the same conversation. On OpenCode 2.4.x, `session.idle` hooks are dispatched from `session.execution.succeeded`. Hook-generated turns are marked to prevent recursive dispatch. Hooks can attach Skills and mention agents; they do not run arbitrary shell commands or add agent permissions.
+
+The plugin's `index.ts` runtime imports its YAML parser from `config.ts`; keep
+both files together when installing or updating Hooks.

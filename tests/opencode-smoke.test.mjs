@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
@@ -10,6 +10,13 @@ import { fileURLToPath } from "node:url"
 const version = spawnSync("opencode", ["--version"], { encoding: "utf8" })
 const openCodeV2Available =
   !version.error && version.status === 0 && /^opencode v2\./m.test(version.stdout)
+
+if (process.env.CI === "true") {
+  assert.ok(
+    openCodeV2Available,
+    `OpenCode V2 is required in CI. ${version.error?.message ?? version.stdout ?? version.stderr ?? ""}`,
+  )
+}
 
 function runInvalidModel(project, home, message, options = {}) {
   const { agent = "analyzer", logLevel = "warn" } = options
@@ -57,7 +64,7 @@ test(
     const analyzerPluginDirectory = join(pluginDirectory, "analyzer")
     const agentDirectory = join(project, ".opencode", "agents")
     await mkdir(userConfig, { recursive: true })
-    await mkdir(analyzerPluginDirectory, { recursive: true })
+    await mkdir(pluginDirectory, { recursive: true })
     await mkdir(agentDirectory, { recursive: true })
     await writeFile(
       join(userConfig, "opencode.json"),
@@ -68,9 +75,10 @@ test(
     )
 
     const repository = fileURLToPath(new URL("../", import.meta.url))
-    await copyFile(
-      join(repository, "templates/plugins/analyzer/index.ts"),
-      join(analyzerPluginDirectory, "index.ts"),
+    await cp(
+      join(repository, "templates/plugins/analyzer"),
+      analyzerPluginDirectory,
+      { recursive: true },
     )
     await copyFile(
       join(repository, "templates/agents/analyzer.md"),
@@ -169,15 +177,16 @@ test(
     const unavailableAnalyzerPlugin = join(unavailablePlugins, "analyzer")
     await mkdir(join(unavailableHome, ".config", "opencode"), { recursive: true })
     await mkdir(join(unavailableHome, "tmp"), { recursive: true })
-    await mkdir(unavailableAnalyzerPlugin, { recursive: true })
+    await mkdir(unavailablePlugins, { recursive: true })
     await mkdir(join(unavailableProject, ".opencode", "agents"), { recursive: true })
     await writeFile(
       join(unavailableHome, ".config", "opencode", "opencode.json"),
       JSON.stringify({ update: "disable" }),
     )
-    await copyFile(
-      join(repository, "templates/plugins/analyzer/index.ts"),
-      join(unavailableAnalyzerPlugin, "index.ts"),
+    await cp(
+      join(repository, "templates/plugins/analyzer"),
+      unavailableAnalyzerPlugin,
+      { recursive: true },
     )
     await copyFile(
       join(repository, "templates/agents/analyzer.md"),
@@ -214,7 +223,7 @@ test(
     )
     await mkdir(join(home, "tmp"), { recursive: true })
     await mkdir(userConfig, { recursive: true })
-    await mkdir(hooksDirectory, { recursive: true })
+    await mkdir(join(project, ".opencode", "plugins"), { recursive: true })
     await writeFile(
       join(userConfig, "opencode.json"),
       JSON.stringify({
@@ -222,8 +231,7 @@ test(
         update: "disable",
       }),
     )
-    await copyFile(join(pluginSource, "index.ts"), join(hooksDirectory, "index.ts"))
-    await copyFile(join(pluginSource, "hooks.yml"), join(hooksDirectory, "hooks.yml"))
+    await cp(pluginSource, hooksDirectory, { recursive: true })
 
     const result = runInvalidModel(
       project,

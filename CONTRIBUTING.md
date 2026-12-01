@@ -44,24 +44,31 @@ Changes to `opencode-setup-prompt.md`, `templates/agents/*.md`, and `templates/p
 
 Use Node.js 24.x for the test suite; it is verified with Node.js 24.18.0. The
 tests use Node's built-in test runner and import the plugin TypeScript files
-using Node's built-in TypeScript type stripping.
+using Node's built-in TypeScript type stripping. Skill frontmatter validation
+and its tests are also JavaScript.
 
 ```bash
-node --test tests/*.test.mjs
+npm ci
+npm test
 ```
 
-GitHub Actions runs this command on Node.js 24.x for pushes and pull requests.
+GitHub Actions runs the test suite on pushes and pull requests. CI installs an
+OpenCode V2 CLI in the `>=2.4.3 <3.0.0` range; the plugin discovery smoke tests
+are required there. Locally, those tests are skipped when OpenCode V2 is not
+installed. The weekly OpenCode V2 canary runs the full suite against the latest
+CLI. Dependabot checks GitHub Actions, pre-commit hooks, and npm dependencies
+weekly.
 
 ## Automated checks
 
-Install the hooks once, then run them before a commit:
+After `npm ci`, install the hooks once, then run them before a commit:
 
 ```bash
 pre-commit install
 pre-commit run --all-files
 ```
 
-The hooks run `markdownlint-cli2`, `yamllint`, Prettier in check mode, basic YAML/whitespace checks, merge-conflict/case-conflict/large-file checks, and local `pygrep` checks for skill frontmatter/placeholders/primary mode.
+The hooks run `markdownlint-cli2`, `yamllint`, Prettier in check mode, basic YAML/whitespace checks, merge-conflict/case-conflict/large-file checks, parse every changed skill's frontmatter as YAML, and run local `pygrep` checks for placeholders/primary mode. The `npm test` suite includes validator tests for malformed YAML and metadata.
 
 CI also runs `pre-commit run --all-files`; run it locally before opening a pull request.
 

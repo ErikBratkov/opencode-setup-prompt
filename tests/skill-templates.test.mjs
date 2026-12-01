@@ -1,36 +1,67 @@
 import assert from "node:assert/strict"
-import { readFile } from "node:fs/promises"
+import { access, readdir, readFile } from "node:fs/promises"
+import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
-const skillsRoot = new URL("../templates/skills/", import.meta.url)
+const skillsRoot = fileURLToPath(new URL("../templates/skills/", import.meta.url))
+const skillDirectories = (await readdir(skillsRoot, { withFileTypes: true }))
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort()
 
-const skills = [
-  {
-    id: "flutter-skills",
-    files: ["architecture.md", "ui-and-state.md", "testing.md"],
-  },
-  {
-    id: "vue3-skills",
-    files: ["components.md", "reactivity.md", "testing.md", "security.md"],
-  },
-]
+test("every skill template has a unique ID, frontmatter, license, and valid references", async () => {
+  const skillIDs = new Set()
 
-test("Flutter and Vue 3 skill templates are self-contained and have no external links", async () => {
-  for (const skill of skills) {
-    const skillDirectory = new URL(`${skill.id}/`, skillsRoot)
-    const entrypoint = await readFile(new URL("SKILL.md", skillDirectory), "utf8")
-    const license = await readFile(new URL("LICENSE", skillDirectory), "utf8")
+  for (const id of skillDirectories) {
+    const skillDirectory = join(skillsRoot, id)
+    const entrypoint = await readFile(join(skillDirectory, "SKILL.md"), "utf8")
+    const frontmatter = entrypoint.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+    assert.ok(frontmatter, `${id}/SKILL.md starts with YAML frontmatter`)
+    assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${id} is lowercase kebab-case`)
 
-    assert.match(entrypoint, new RegExp(`^---\\nname: ${skill.id}\\n`))
-    assert.match(entrypoint, /^description: ".+"/m)
-    assert.match(entrypoint, /^license: MIT$/m)
-    assert.match(license, /^MIT License\n/)
-    assert.doesNotMatch(entrypoint, /https?:\/\/|www\./i)
+    const name = frontmatter[1].match(/^name:\s*([^\r\n]+?)\s*$/m)?.[1]
+    assert.equal(name, id, `${id}/SKILL.md name matches its directory`)
+    assert.equal(skillIDs.has(name), false, `skill ID ${name} is unique`)
+    skillIDs.add(name)
 
-    for (const filename of skill.files) {
-      const content = await readFile(new URL(filename, skillDirectory), "utf8")
-      assert.doesNotMatch(content, /https?:\/\/|www\./i)
+    const description = frontmatter[1].match(
+      /^description:\s*(?:"([^"]*)"|'([^']*)'|([^\r\n]+))\s*$/m,
+    )
+    assert.ok(
+      (description?.[1] ?? description?.[2] ?? description?.[3] ?? "").trim(),
+      `${id}/SKILL.md has a non-empty description`,
+    )
+
+    const license = await readFile(join(skillDirectory, "LICENSE"), "utf8")
+    assert.match(license, /^MIT License\n/, `${id} includes its MIT license`)
+
+    const references = new Set()
+    for (const match of entrypoint.matchAll(/^\s*-\s+`([^`]+\.md)`\s*[—-]/gm)) {
+      references.add(match[1])
+    }
+    for (const match of entrypoint.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+      const target = match[1].split(/[?#]/, 1)[0]
+      if (target && !/^[a-z][a-z\d+.-]*:/i.test(target) && !target.startsWith("/")) {
+        references.add(target)
+      }
+    }
+    for (const reference of references) {
+      await access(join(skillDirectory, reference)).catch((error) => {
+        assert.fail(`${id}/SKILL.md references missing file ${reference}: ${error.message}`)
+      })
+    }
+  }
+})
+
+test("Flutter and Vue 3 skill templates contain no external links", async () => {
+  for (const id of ["flutter-skills", "vue3-skills"]) {
+    const skillDirectory = join(skillsRoot, id)
+    const files = await readdir(skillDirectory, { withFileTypes: true })
+    for (const file of files) {
+      if (!file.isFile() || !file.name.endsWith(".md")) continue
+      const content = await readFile(join(skillDirectory, file.name), "utf8")
+      assert.doesNotMatch(content, /https?:\/\/|www\./i, `${id}/${file.name}`)
     }
   }
 })
