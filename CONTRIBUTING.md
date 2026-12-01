@@ -49,7 +49,7 @@ and its tests are also JavaScript.
 
 ```bash
 npm ci
-npm test
+node --test tests/*.test.mjs
 ```
 
 GitHub Actions runs the test suite on pushes and pull requests. CI installs an
@@ -68,7 +68,7 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-The hooks run `markdownlint-cli2`, `yamllint`, Prettier in check mode, basic YAML/whitespace checks, merge-conflict/case-conflict/large-file checks, parse every changed skill's frontmatter as YAML, and run local `pygrep` checks for placeholders/primary mode. The `npm test` suite includes validator tests for malformed YAML and metadata.
+The hooks run `markdownlint-cli2`, `yamllint`, Prettier in check mode, basic YAML/whitespace checks, merge-conflict/case-conflict/large-file checks, parse every changed skill's frontmatter as YAML, and run local `pygrep` checks for placeholders/primary mode. The Node.js test suite includes validator tests for malformed YAML and metadata.
 
 CI also runs `pre-commit run --all-files`; run it locally before opening a pull request.
 

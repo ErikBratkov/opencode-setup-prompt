@@ -12,10 +12,11 @@ repos:
   - repo: local
     hooks:
       - id: skill-frontmatter
-        name: skill frontmatter is valid YAML
-        entry: node scripts/validate-skill-frontmatter.mjs
+        name: skill frontmatter tests
+        entry: node --test tests/skill-frontmatter.test.mjs
         language: system
-        files: ^templates/skills/[^/]+/SKILL\.md$
+        files: ^(templates/skills/[^/]+/SKILL\.md|tests/skill-frontmatter\.test\.mjs|package(-lock)?\.json)$
+        pass_filenames: false
       - id: no-placeholders
         name: no placeholders in templates and skills
         entry: '(# here|\bTODO\b|^\s*\.\.\.\s*$)'

@@ -1,7 +1,55 @@
 import assert from "node:assert/strict"
+import { readFile, readdir } from "node:fs/promises"
 import test from "node:test"
 
-import { validateSkillFrontmatter } from "../scripts/validate-skill-frontmatter.mjs"
+import { parseDocument } from "yaml"
+
+export function validateSkillFrontmatter(content, skillID) {
+  const frontmatter = content.match(
+    /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/,
+  )
+  if (!frontmatter) {
+    throw new Error("frontmatter must start at the beginning and close with ---")
+  }
+
+  const document = parseDocument(frontmatter[1], { uniqueKeys: true })
+  if (document.errors.length > 0) {
+    throw new Error(document.errors.map((error) => error.message).join("; "))
+  }
+
+  const metadata = document.toJS()
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    throw new Error("frontmatter must be a YAML mapping")
+  }
+  if (typeof metadata.name !== "string" || !metadata.name.trim()) {
+    throw new Error("frontmatter must contain a non-empty string `name`")
+  }
+  if (metadata.name !== skillID) {
+    throw new Error(
+      `frontmatter name ${JSON.stringify(metadata.name)} must match directory ID ${JSON.stringify(skillID)}`,
+    )
+  }
+  if (
+    typeof metadata.description !== "string" ||
+    !metadata.description.trim()
+  ) {
+    throw new Error("frontmatter must contain a non-empty string `description`")
+  }
+}
+
+test("all catalog skill frontmatter is valid YAML and matches its directory ID", async () => {
+  const skillsRoot = new URL("../templates/skills/", import.meta.url)
+  const skillDirectories = await readdir(skillsRoot, { withFileTypes: true })
+
+  for (const entry of skillDirectories.filter((item) => item.isDirectory())) {
+    const skillFile = new URL(`${entry.name}/SKILL.md`, skillsRoot)
+    const content = await readFile(skillFile, "utf8")
+    assert.doesNotThrow(
+      () => validateSkillFrontmatter(content, entry.name),
+      `${entry.name}/SKILL.md`,
+    )
+  }
+})
 
 test("accepts valid YAML frontmatter with nested metadata", () => {
   assert.doesNotThrow(() =>
