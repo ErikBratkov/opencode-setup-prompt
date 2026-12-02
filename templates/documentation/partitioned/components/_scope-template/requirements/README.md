@@ -1,3 +1,3 @@
-# System requirements
+# Component requirements
 
-Store approved requirements local to this system. Link to domain requirements and other participating systems when a requirement crosses boundaries.
+Store approved requirements local to this component. Link to domain requirements and other participating components when a requirement crosses boundaries.

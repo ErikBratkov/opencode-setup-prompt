@@ -6,6 +6,6 @@ Replace this heading with the verified domain name and add its purpose, boundari
 - `adr/` — domain-wide decisions; link component-specific ADRs.
 - `architecture/` — domain HLD/context and cross-component responsibilities.
 - `diagrams/c4/` — domain-level context/landscape views.
-- `diagrams/sequence/` — domain workflows across systems.
+- `diagrams/sequence/` — domain workflows across components.
 
 Component-specific contracts, ER diagrams, and design pages remain with their canonical component owners and are linked here.

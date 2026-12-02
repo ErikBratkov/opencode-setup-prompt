@@ -1,6 +1,6 @@
 # Documentation
 
-This is a partitioned docs-as-code tree. Use the root-level directories for genuinely shared or cross-scope material. Keep all independently maintained implementation units in one `components/` collection, regardless of whether an entry is a microservice, frontend application, migration repository, or another component type. Use `domains/` only for business-domain context, requirements, and cross-component views.
+This is a component-partitioned docs-as-code tree. Use the root-level directories for genuinely shared or cross-scope material. Keep all independently maintained implementation units in one `components/` collection, regardless of whether an entry is a microservice, frontend application, migration repository, or another component type. The optional `domains/` collection supplements this structure with verified business-domain context, requirements, and cross-component views; it is not an alternative to the component catalog.
 
 ## Directory guide
 

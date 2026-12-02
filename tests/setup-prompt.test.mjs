@@ -124,7 +124,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If Step 0 classified the documentation set as empty, Documentation mode must materialize the chosen docs-as-code template at the selected root.*`diagrams\/er\/`.*`contracts\/`/i,
+    /When the documentation set is empty, materialize the user's selected shared-tree or component-partitioned template in either usage mode.*`diagrams\/er\/`.*`contracts\/`/i,
   )
   assert.match(
     normalizedPrompt,
@@ -148,7 +148,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
   assert.match(normalizedPrompt, /`diagrams\/er`/)
-  assert.match(normalizedPrompt, /In Documentation mode, a new layout choice always uses the selected template/i)
+  assert.match(normalizedPrompt, /When a new structure is selected in either usage mode, copy the selected template/i)
 })
 
 test("database schema changes follow an ER-first migration workflow", async () => {
@@ -214,7 +214,7 @@ test("HLD and LLD have distinct scopes and avoid duplicating canonical artifacts
     "utf8",
   )
   assert.match(normalizedPrompt, /The overall system HLD remains at shared `architecture\/overview\.md`; component design belongs in the component folder/)
-  assert.match(normalizedPrompt, /Do not create an empty `components\/` directory or placeholder LLDs during setup/i)
+  assert.match(normalizedPrompt, /Do not create unverified component-specific directories or placeholder LLDs during setup/i)
   assert.match(architect, /HLD \(high-level design\).*describes the system as a whole/i)
   assert.match(architect, /LLD \(low-level design\).*only when the change is complex enough/i)
   assert.match(architect, /link to them from HLD\/LLD instead of copying their contents/i)
@@ -230,7 +230,7 @@ test("docs-as-code organization is selected before its documentation root and ma
     "**Existing documentation structure (Documentation mode with existing documentation).**",
   )
   const organizationIndex = prompt.indexOf(
-    "**Documentation organization (Documentation mode when configuring anew or when the docs set is empty).**",
+    "**Documentation organization (when a new structure is needed).**",
   )
   const rootIndex = prompt.indexOf("**Documentation root.**")
   const [analyst, architect, developer, reviewer, techLead, tester] =
@@ -281,33 +281,39 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
   assert.match(prompt, /templates\/documentation\/shared-tree\//)
   assert.match(prompt, /templates\/documentation\/partitioned\//)
-  assert.match(prompt, /copy shared root descriptions and the selected organization guide/i)
+  assert.match(prompt, /copy the component collection guide/i)
   assert.match(prompt, /when the user chooses the existing documentation structure, do not copy either layout template/i)
   assert.match(prompt, /Translate copied template prose into the selected documentation language/i)
   assert.match(sharedTree, /Directory guide/)
   assert.match(sharedTree, /`contracts\/` — canonical OpenAPI and AsyncAPI contracts/)
   assert.match(partitioned, /root-level directories for genuinely shared or cross-scope material/i)
   assert.match(partitioned, /one `components\/` collection/i)
+  assert.match(partitioned, /optional `domains\/` collection supplements this structure.*not an alternative to the component catalog/i)
   assert.match(componentReadme, /microservice, frontend application, migration repository/i)
   assert.match(componentScope, /single living specification and development brief/i)
   assert.match(componentScope, /overall system HLD remains at the shared `architecture\/` root/i)
-  assert.match(prompt, /By business domains/i)
-  assert.match(prompt, /By components \(recommended for service-oriented or multi-repository products\)/i)
-  assert.match(prompt, /including microservices, frontend applications, and migration repositories/i)
+  assert.match(prompt, /Use a single-select question with exactly these organization choices/i)
+  assert.match(prompt, /One shared tree by document type \(shared structure\)/i)
+  assert.match(prompt, /Partition by components/i)
+  assert.match(prompt, /for example, a microservice, frontend application, or migration repository/i)
+  assert.match(prompt, /`domains\/` collection is supplementary, not a separate organization choice/i)
+  assert.doesNotMatch(prompt, /^- \*\*By business domains\*\*/m)
   assert.doesNotMatch(prompt, /By systems\/services|By modules\/components/i)
-  assert.match(prompt, /One shared tree by document type/i)
-  assert.match(prompt, /Use the question tool's built-in custom-answer entry/i)
-  assert.match(prompt, /Ask dependent Documentation-mode questions in order: if existing documentation was found, first ask whether to keep its current structure or configure a new one; if new structure is selected.*then ask for the documentation root/i)
-  assert.match(prompt, /do not bundle the root-path question into this first choice/i)
-  assert.match(prompt, /Always record the organization choice in `\.opencode\/AGENTS\.md`, using `flat`, `domains`, `components`/i)
-  assert.match(prompt, /default to the shared-tree template and report that default/i)
-  assert.match(prompt, /When a partitioned organization is selected, record its exact organization model, stable domain\/component IDs, canonical owners, and paths/i)
-  assert.match(analyst, /documentation organization\/scope map/i)
-  assert.match(architect, /documentation organization\/scope map/i)
-  assert.match(developer, /follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded/i)
-  assert.match(reviewer, /Documentation scope\/ownership/i)
+  assert.match(prompt, /native question dialog supplies its own custom-answer entry/i)
+  assert.match(prompt, /Ask dependent Documentation-mode questions in order: if existing documentation was found, first ask whether to keep its current structure or configure a new one; if new structure is selected.*ask the organization question; then ask for the documentation root/i)
+  assert.match(prompt, /In Development mode.*when the user chooses to keep it, map its existing structure and skip the organization question.*when the user chooses new documents or reorganization, ask the organization question/i)
+  assert.match(prompt, /do not bundle the root-path question into this choice/i)
+  assert.match(prompt, /record the organization choice in `\.opencode\/AGENTS\.md` as `flat`.*or `components`/i)
+  assert.doesNotMatch(prompt, /using `flat`, `domains`, `components`/)
+  assert.match(prompt, /use the shared-tree template and report that default/i)
+  assert.match(prompt, /When the component-partitioned organization is selected, record its exact model, stable component IDs, canonical owners, and paths/i)
+  assert.match(analyst, /documentation organization\/scope map.*map verified existing canonical paths first/i)
+  assert.match(architect, /documentation organization\/scope map.*map verified existing canonical paths first/i)
+  assert.match(developer, /follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded; otherwise map verified existing canonical paths first/i)
+  assert.match(reviewer, /Documentation scope\/ownership.*maintained existing path\/navigation/i)
   assert.match(techLead, /documentation organization\/scope map \(when present\)/i)
-  assert.match(tester, /follow its organization\/scope map when recorded/i)
+  assert.match(techLead, /follow verified maintained project paths and use the standard shared-tree layout only when no maintained structure exists/i)
+  assert.match(tester, /follow its organization\/scope map when recorded; otherwise map verified existing canonical paths first/i)
 })
 
 test("living component specifications drive development without per-change files", async () => {
@@ -409,7 +415,7 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /copy the components collection guide and component template for each verified component/i,
+    /components collection guide, and the component template only for each verified component/i,
   )
   assert.match(
     normalizedPrompt,
@@ -429,11 +435,11 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /For \*\*Development mode only\*\*, ask how to treat existing documentation.*\(a\) \*\*Keep the existing documentation\*\*.*\(b\) \*\*Use the chosen path for new documents\*\*.*\(c\) \*\*Rework existing documentation/i,
+    /For \*\*Development mode only\*\*, when Step 0 found existing documentation, ask how to treat it.*\(a\) \*\*Keep the existing documentation\*\*.*\(b\) \*\*Use the chosen path for new documents\*\*.*\(c\) \*\*Rework existing documentation/i,
   )
   assert.match(
     normalizedPrompt,
-    /In Development mode, skip the current-vs-new and organization questions/i,
+    /In Development mode, skip the current-vs-new question; when existing documentation is kept, follow its recorded\/verified mapping, and when new\/reorganized documentation is selected, ask the organization question before the root question/i,
   )
 })
 
