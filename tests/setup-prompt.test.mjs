@@ -351,3 +351,63 @@ test("update mode reconciles existing template-derived setup files", () => {
     /Do not claim "already up to date" while a managed file is stale or an update was skipped/i,
   )
 })
+
+test("optional Migrator is primary, staged, source-aware, and fully accountable", async () => {
+  const promptText = prompt.replace(/\s+/g, " ")
+  const migrator = await readFile(
+    new URL("../templates/agents/migrator.md", import.meta.url),
+    "utf8",
+  )
+  const techLead = await readFile(
+    new URL("../templates/agents/tech-lead.md", import.meta.url),
+    "utf8",
+  )
+  const preCommit = await readFile(
+    new URL("../.pre-commit-config.yaml", import.meta.url),
+    "utf8",
+  )
+
+  assert.match(
+    promptText,
+    /If Step 0 found legacy documents or attachments.*ask whether to install (?:Migrator|it) through the native question dialog/i,
+  )
+  assert.match(
+    promptText,
+    /Yes is explicit consent to add `\.opencode\/agents\/migrator\.md` with `mode: primary`/,
+  )
+  assert.match(promptText, /It is never a subagent, a tech-lead pipeline step, or `default_agent`/i)
+  assert.match(promptText, /does not create `\.migration\/` during setup/i)
+  assert.match(migrator, /^mode: primary$/m)
+  assert.match(migrator, /must not become the project's `default_agent`/)
+  assert.match(migrator, /Confirm source and migration mode before reading/i)
+  assert.match(migrator, /Migrate with source links/i)
+  assert.match(migrator, /Full transfer to docs-as-code/i)
+  assert.match(migrator, /build a recursive, linked document\/asset tree/i)
+  assert.match(
+    migrator,
+    /process exactly one new or changed source document per migration work unit/i,
+  )
+  assert.match(migrator, /Explicit source update.*recursively re-scan/i)
+  assert.match(migrator, /never silently overwrite user edits/i)
+  assert.match(migrator, /Attempt to inspect every image and attachment/i)
+  assert.match(migrator, /safe file-reading\/vision\/OCR capabilities/i)
+  assert.match(migrator, /Preserve original attachments unchanged/i)
+  assert.match(migrator, /Coverage is mandatory.*exactly one accounted state/i)
+  assert.match(migrator, /unvisited or unaccounted for/i)
+  assert.match(migrator, /`.migration\/inventory\.md`/)
+  assert.match(migrator, /`.migration\/items\/<stable-id>\.md`/)
+  assert.match(migrator, /### 3\. Completion report/)
+  assert.match(migrator, /Assumed document type/)
+  assert.match(migrator, /Source link\/path\(s\)/)
+  assert.match(migrator, /Count/)
+  assert.match(migrator, /Why not transferred \/ disposition/)
+  assert.match(migrator, /Recommended action/)
+  assert.match(
+    techLead,
+    /Migrator is a standalone primary agent and must never be invoked or delegated to by you/i,
+  )
+  assert.match(techLead, /The user selects Migrator directly/i)
+  assert.ok(
+    preCommit.includes("exclude: ^templates/agents/(tech-lead|migrator)\\.md$"),
+  )
+})

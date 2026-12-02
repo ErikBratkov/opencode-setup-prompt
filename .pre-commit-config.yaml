@@ -23,12 +23,12 @@ repos:
         language: pygrep
         files: ^templates/
         types: [text]
-      - id: only-tech-lead-primary
-        name: only tech-lead template is primary
+      - id: only-approved-primary-agents
+        name: only tech-lead and optional migrator templates are primary
         entry: '^mode:[ \t]*primary[ \t]*$'
         language: pygrep
         files: ^templates/agents/.*\.md$
-        exclude: ^templates/agents/tech-lead\.md$
+        exclude: ^templates/agents/(tech-lead|migrator)\.md$
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.1
     hooks:
