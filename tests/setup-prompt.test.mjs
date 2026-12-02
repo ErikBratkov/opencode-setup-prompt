@@ -124,7 +124,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If Step 0 found an empty documentation set.*create the standard shared\/cross-scope documentation structure there, including `diagrams\/er\/` and `contracts\/`, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
+    /If Step 0 classified the documentation set as empty, create the chosen root and the standard subdirectories under it regardless of the option selected.*`diagrams\/er\/`.*`contracts\/`/i,
   )
   assert.match(
     normalizedPrompt,
@@ -226,8 +226,11 @@ test("HLD and LLD have distinct scopes and avoid duplicating canonical artifacts
 })
 
 test("docs-as-code organization is selected before its documentation root and mapped for agents", async () => {
+  const existingStructureIndex = prompt.indexOf(
+    "**Existing documentation structure (Documentation mode with existing documentation).**",
+  )
   const organizationIndex = prompt.indexOf(
-    "**Documentation organization (Documentation mode only).**",
+    "**Documentation organization (Documentation mode when configuring anew or when the docs set is empty).**",
   )
   const rootIndex = prompt.indexOf("**Documentation root.**")
   const [analyst, architect, developer, reviewer, techLead, tester] =
@@ -240,14 +243,18 @@ test("docs-as-code organization is selected before its documentation root and ma
           ),
       ),
     )
-  assert.ok(organizationIndex >= 0)
+  assert.ok(existingStructureIndex >= 0)
+  assert.ok(organizationIndex > existingStructureIndex)
   assert.ok(rootIndex > organizationIndex)
+  assert.match(prompt, /Use the current structure.*Configure a new structure/s)
+  assert.match(prompt, /not merely because files were exported into the repository/i)
+  assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
   assert.match(prompt, /By business domains/i)
   assert.match(prompt, /By systems\/services \(recommended when system boundaries are established\)/i)
   assert.match(prompt, /By modules\/components/i)
   assert.match(prompt, /Current shared tree by document type/i)
   assert.match(prompt, /Use the question tool's built-in custom-answer entry/i)
-  assert.match(prompt, /ask dependent questions in order: in Documentation mode, first ask how to organize documentation; after the user selects an organization model, ask for the documentation root/i)
+  assert.match(prompt, /Ask dependent Documentation-mode questions in order: if existing documentation was found, first ask whether to keep its current structure or configure a new one; if new structure is selected.*then ask for the documentation root/i)
   assert.match(prompt, /do not bundle the root-path question into this first choice/i)
   assert.match(prompt, /Always record the organization choice in `\.opencode\/AGENTS\.md`, including `flat`/i)
   assert.match(prompt, /default to the current shared tree by document type and report that default/i)
