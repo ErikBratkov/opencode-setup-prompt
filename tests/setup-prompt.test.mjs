@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFile } from "node:fs/promises"
+import { readFile, readdir } from "node:fs/promises"
 import test from "node:test"
 
 const prompt = await readFile(
@@ -128,7 +128,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /Ensure every required directory left empty after template installation contains `\.gitkeep`/,
+    /Keep the template-provided `\.gitkeep` in every documentation-tree directory.*ensure every other required directory left empty after installation contains `\.gitkeep`/,
   )
   assert.match(
     normalizedPrompt,
@@ -246,21 +246,21 @@ test("docs-as-code organization is selected before its documentation root and ma
   const [sharedTree, partitioned, systemScope] = await Promise.all([
     readFile(
       new URL(
-        "../templates/documentation-layouts/shared-tree/README.md",
+        "../templates/documentation/shared-tree/README.md",
         import.meta.url,
       ),
       "utf8",
     ),
     readFile(
       new URL(
-        "../templates/documentation-layouts/partitioned/README.md",
+        "../templates/documentation/partitioned/README.md",
         import.meta.url,
       ),
       "utf8",
     ),
     readFile(
       new URL(
-        "../templates/documentation-layouts/partitioned/systems/_scope-template/README.md",
+        "../templates/documentation/partitioned/systems/_scope-template/README.md",
         import.meta.url,
       ),
       "utf8",
@@ -272,8 +272,8 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /Use the current structure.*Configure a new structure/s)
   assert.match(prompt, /not merely because files were exported into the repository/i)
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
-  assert.match(prompt, /templates\/documentation-layouts\/shared-tree\//)
-  assert.match(prompt, /templates\/documentation-layouts\/partitioned\//)
+  assert.match(prompt, /templates\/documentation\/shared-tree\//)
+  assert.match(prompt, /templates\/documentation\/partitioned\//)
   assert.match(prompt, /copy and adapt its directory descriptions into a new target root/i)
   assert.match(prompt, /when the user chooses the existing documentation structure, do not copy either layout template/i)
   assert.match(prompt, /Translate copied template prose into the selected documentation language/i)
@@ -297,6 +297,83 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(reviewer, /Documentation scope\/ownership/i)
   assert.match(techLead, /documentation organization\/scope map \(when present\)/i)
   assert.match(tester, /follow its organization\/scope map when recorded/i)
+})
+
+test("living component specifications drive development without per-change files", async () => {
+  const [techLead, analyst, architect, developer, reviewer, tester, sharedSpec, systemSpec, subsystemSpec, moduleSpec] =
+    await Promise.all([
+      "tech-lead",
+      "analyst",
+      "architect",
+      "developer",
+      "reviewer",
+      "tester",
+    ].map((agent) =>
+      readFile(new URL(`../templates/agents/${agent}.md`, import.meta.url), "utf8"),
+    ).concat([
+      readFile(
+        new URL(
+          "../templates/documentation/shared-tree/specifications/specification-template.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../templates/documentation/partitioned/systems/_scope-template/specification.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../templates/documentation/partitioned/subsystems/_scope-template/specification.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../templates/documentation/partitioned/modules/_scope-template/specification.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ]))
+
+  assert.match(prompt, /named `spec-<short-kebab-description>\.md`/)
+  assert.match(prompt, /Do not create per-change spec, plan, or task files/i)
+  assert.match(prompt, /Keep the template-provided `\.gitkeep` in every documentation-tree directory/i)
+  assert.match(techLead, /one canonical living specification.*normative, prompt-like development brief/i)
+  assert.match(techLead, /They update it before implementation; the reviewer approves the updated baseline; the developer then updates code and tests/i)
+  assert.match(techLead, /Do not create a new feature specification, plan, task file, or `changes\/` archive/i)
+  assert.match(analyst, /update the same owning living component specification when agreed behavior changes, before implementation/i)
+  assert.match(architect, /Update the same canonical living component specification when approved technical behavior or constraints change/i)
+  assert.match(developer, /Do not create or expect a separate per-change spec, plan, or task file/i)
+  assert.match(reviewer, /behavior-changing task updates that same file/i)
+  assert.match(tester, /same approved living specification and baseline the developer received/i)
+  for (const spec of [sharedSpec, systemSpec, subsystemSpec, moduleSpec]) {
+    assert.match(spec, /## Requirements and acceptance criteria/i)
+    assert.match(spec, /## Development brief/i)
+    assert.match(spec, /update the implementation and tests to conform in the same task/i)
+    assert.match(spec, /C4 and sequence diagrams, ER model, OpenAPI\/AsyncAPI contracts/i)
+  }
+
+  async function checkDirectoryMarkers(directory) {
+    const entries = await readdir(directory, { withFileTypes: true })
+    assert.ok(
+      entries.some((entry) => entry.isFile() && entry.name === ".gitkeep"),
+      `Missing .gitkeep in ${directory.pathname}`,
+    )
+    await Promise.all(
+      entries
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => checkDirectoryMarkers(new URL(`${entry.name}/`, directory))),
+    )
+  }
+  await checkDirectoryMarkers(
+    new URL("../templates/documentation/", import.meta.url),
+  )
 })
 
 test("API and event contracts are documented before implementation", async () => {
