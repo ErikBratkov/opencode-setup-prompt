@@ -124,11 +124,11 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If Step 0 classified the documentation set as empty, create the chosen root and the standard subdirectories under it regardless of the option selected.*`diagrams\/er\/`.*`contracts\/`/i,
+    /If Step 0 classified the documentation set as empty, Documentation mode must materialize the chosen docs-as-code template at the selected root.*`diagrams\/er\/`.*`contracts\/`/i,
   )
   assert.match(
     normalizedPrompt,
-    /Ensure every required documentation directory that is empty after setup contains `\.gitkeep`/,
+    /Ensure every required directory left empty after template installation contains `\.gitkeep`/,
   )
   assert.match(
     normalizedPrompt,
@@ -148,7 +148,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
   assert.match(normalizedPrompt, /`diagrams\/er`/)
-  assert.match(normalizedPrompt, /create the chosen root and the standard subdirectories under it.*`contracts\/`/i)
+  assert.match(normalizedPrompt, /In Documentation mode, a new layout choice always uses the selected template/i)
 })
 
 test("database schema changes follow an ER-first migration workflow", async () => {
@@ -243,21 +243,53 @@ test("docs-as-code organization is selected before its documentation root and ma
           ),
       ),
     )
+  const [sharedTree, partitioned, systemScope] = await Promise.all([
+    readFile(
+      new URL(
+        "../templates/documentation-layouts/shared-tree/README.md",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+    readFile(
+      new URL(
+        "../templates/documentation-layouts/partitioned/README.md",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+    readFile(
+      new URL(
+        "../templates/documentation-layouts/partitioned/systems/_scope-template/README.md",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ])
   assert.ok(existingStructureIndex >= 0)
   assert.ok(organizationIndex > existingStructureIndex)
   assert.ok(rootIndex > organizationIndex)
   assert.match(prompt, /Use the current structure.*Configure a new structure/s)
   assert.match(prompt, /not merely because files were exported into the repository/i)
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
+  assert.match(prompt, /templates\/documentation-layouts\/shared-tree\//)
+  assert.match(prompt, /templates\/documentation-layouts\/partitioned\//)
+  assert.match(prompt, /copy and adapt its directory descriptions into a new target root/i)
+  assert.match(prompt, /when the user chooses the existing documentation structure, do not copy either layout template/i)
+  assert.match(prompt, /Translate copied template prose into the selected documentation language/i)
+  assert.match(sharedTree, /Directory guide/)
+  assert.match(sharedTree, /`contracts\/` — canonical OpenAPI and AsyncAPI contracts/)
+  assert.match(partitioned, /root-level directories for genuinely shared or cross-scope material/i)
+  assert.match(systemScope, /`architecture\/overview\.md` — system HLD/)
   assert.match(prompt, /By business domains/i)
   assert.match(prompt, /By systems\/services \(recommended when system boundaries are established\)/i)
   assert.match(prompt, /By modules\/components/i)
-  assert.match(prompt, /Current shared tree by document type/i)
+  assert.match(prompt, /One shared tree by document type/i)
   assert.match(prompt, /Use the question tool's built-in custom-answer entry/i)
   assert.match(prompt, /Ask dependent Documentation-mode questions in order: if existing documentation was found, first ask whether to keep its current structure or configure a new one; if new structure is selected.*then ask for the documentation root/i)
   assert.match(prompt, /do not bundle the root-path question into this first choice/i)
   assert.match(prompt, /Always record the organization choice in `\.opencode\/AGENTS\.md`, including `flat`/i)
-  assert.match(prompt, /default to the current shared tree by document type and report that default/i)
+  assert.match(prompt, /default to the shared-tree template and report that default/i)
   assert.match(prompt, /When a partitioned organization is selected, record its exact scope kind, stable IDs, canonical owners, and paths/i)
   assert.match(analyst, /documentation organization\/scope map/i)
   assert.match(architect, /documentation organization\/scope map/i)
