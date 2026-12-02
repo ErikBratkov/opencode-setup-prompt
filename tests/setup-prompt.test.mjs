@@ -191,6 +191,40 @@ test("database schema changes follow an ER-first migration workflow", async () =
   assert.match(erSkill, /diagram must accurately describe the repository schema after the migration/i)
 })
 
+test("HLD and LLD have distinct scopes and avoid duplicating canonical artifacts", async () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  const architect = await readFile(
+    new URL("../templates/agents/architect.md", import.meta.url),
+    "utf8",
+  )
+  const analyst = await readFile(
+    new URL("../templates/agents/analyst.md", import.meta.url),
+    "utf8",
+  )
+  const developer = await readFile(
+    new URL("../templates/agents/developer.md", import.meta.url),
+    "utf8",
+  )
+  const reviewer = await readFile(
+    new URL("../templates/agents/reviewer.md", import.meta.url),
+    "utf8",
+  )
+  const techLead = await readFile(
+    new URL("../templates/agents/tech-lead.md", import.meta.url),
+    "utf8",
+  )
+  assert.match(normalizedPrompt, /`architecture\/` holds high-level design \(HLD\).*`architecture\/components\/<component>\.md`/)
+  assert.match(normalizedPrompt, /Do not create an empty `components\/` directory or placeholder LLDs during setup/i)
+  assert.match(architect, /HLD \(high-level design\).*describes the system as a whole/i)
+  assert.match(architect, /LLD \(low-level design\).*only when the change is complex enough/i)
+  assert.match(architect, /link to them from HLD\/LLD instead of copying their contents/i)
+  assert.match(analyst, /read the canonical local requirements, relevant HLD and any applicable component LLD/i)
+  assert.match(developer, /relevant ADRs, HLD, any applicable LLD/i)
+  assert.match(reviewer, /HLD\/LLD separation/i)
+  assert.match(techLead, /create\/update a component LLD only for substantial component-level complexity/i)
+  assert.match(techLead, /HLD changes are warranted and accurate/i)
+})
+
 test("API and event contracts are documented before implementation", async () => {
   const normalizedPrompt = prompt.replace(/\s+/g, " ")
   const architect = await readFile(
