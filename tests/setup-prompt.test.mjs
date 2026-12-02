@@ -73,3 +73,63 @@ test("language selection locks all follow-up dialogue to the chosen language", (
     /Translate the visible labels and descriptions into the selected language.*keep the canonical mode values `development` and `documentation` unchanged/,
   )
 })
+
+test("setup always creates shared rules and documentation skeletons", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /\.opencode\/AGENTS\.md` is required in every setup.*including an empty repository and documentation-only mode/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If Step 0 found an empty documentation set, use the chosen root as the canonical source and create the standard documentation structure there, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Ensure every required documentation directory that is empty after setup contains `\.gitkeep`/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /planned application or docs-site scaffold does not defer these documentation folders/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If the catalog lacks `security-review` or `technical-writing`.*still create the mandatory `\.opencode\/AGENTS\.md` and selected documentation skeleton/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /`.opencode\/AGENTS\.md` records the chosen canonical local documentation root.*every required directory that is empty has `.gitkeep`/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Separately verify that `.opencode\/AGENTS\.md`, the chosen documentation root, and the standard documentation directories were created/i,
+  )
+})
+
+test("AGENTS.md rules are rechecked dynamically and nearest scope takes precedence", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /record the root file as present or absent at inventory time/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Before any operation on files in a directory, recheck every `AGENTS\.md` from the project root through that directory/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If an instruction file appears or changes while work is in progress, pause work in its scope and reread it before continuing/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /for conflicts within a nested file's scope, follow the closest applicable file/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Never let a nested rule weaken system\/user instructions, safety requirements, or native permissions and hard-deny policies/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Verify that `.opencode\/AGENTS\.md` requires discovery of the project-root and all applicable nested `AGENTS\.md` files/i,
+  )
+})
