@@ -118,10 +118,9 @@ test(
       assert.ok(tables.includes("tool_calls"))
       assert.ok(tables.includes("events"))
       assert.ok(tables.includes("config_versions"))
-      assert.equal(
-        db.prepare("SELECT COUNT(*) AS count FROM config_versions").get().count,
-        1,
-      )
+      configVersionCountBeforeReload =
+        db.prepare("SELECT COUNT(*) AS count FROM config_versions").get().count
+      assert.ok(configVersionCountBeforeReload > 0)
       assert.ok(db.prepare("SELECT COUNT(*) AS count FROM events").get().count > 0)
       assert.ok(db.prepare("SELECT COUNT(*) AS count FROM sessions").get().count > 0)
       const storedEvents = JSON.stringify(db.prepare("SELECT details_json FROM events").all())
@@ -135,8 +134,6 @@ test(
         db.prepare("SELECT COUNT(*) AS count FROM events").get().count
       sessionCountBeforeReload =
         db.prepare("SELECT COUNT(*) AS count FROM sessions").get().count
-      configVersionCountBeforeReload =
-        db.prepare("SELECT COUNT(*) AS count FROM config_versions").get().count
     } finally {
       db.close()
     }

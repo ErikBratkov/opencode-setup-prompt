@@ -133,3 +133,47 @@ test("AGENTS.md rules are rechecked dynamically and nearest scope takes preceden
     /Verify that `.opencode\/AGENTS\.md` requires discovery of the project-root and all applicable nested `AGENTS\.md` files/i,
   )
 })
+
+test("update mode reconciles existing template-derived setup files", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /Every update run reconciles existing files with the current source.*Do not treat file existence as proof that a file is current/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Refresh `.opencode\/AGENTS\.md`, generated core-agent template content, and generated permission structure to the current rules while preserving project facts, `## Project rules`, custom `model`\/frontmatter fields/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /In interactive mode, present the complete update plan and get the Step 2\/Step 1 confirmation before writing/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /honor any explicit "keep" choice and do not refresh that file/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /carry forward the previously installed optional catalog-skill set by default/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /mark the previously installed optional catalog Skills as the recommended multi-select choices and carry them forward if the user gives no new selection/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /An explicit "none" means add no optional Skills; it does not uninstall existing ones/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /refresh previously installed required and carried-forward optional catalog Skills from the current source when their catalog-derived core and supporting files are demonstrably unedited/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /For an already-installed Analyzer or Hooks component, preserve the opt-in state and compare every component file to the current source/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not claim "already up to date" while a managed file is stale or an update was skipped/i,
+  )
+})
