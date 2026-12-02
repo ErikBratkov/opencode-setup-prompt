@@ -9,9 +9,10 @@ const prompt = await readFile(
 
 test("optional catalog skill selection supports multiple choices", () => {
   assert.match(prompt, /required.*must not be presented as selectable options/i)
-  assert.match(prompt, /enable multi-select \(`multiple: true` or its equivalent\)/i)
+  assert.match(prompt, /Set multi-select \(`multiple: true` or its equivalent\)/i)
   assert.match(prompt, /never use a single-choice menu of skill IDs/i)
-  assert.match(prompt, /free-text or comma-separated list/i)
+  assert.match(prompt, /If the dialog cannot offer multi-select, ask repeated single-select questions through the same native dialog/i)
+  assert.match(prompt, /never replace it with a numbered chat list/i)
 })
 
 test("unknown skill relevance exposes the full optional catalog for selection", () => {
@@ -58,19 +59,60 @@ test("language selection locks all follow-up dialogue to the chosen language", (
   )
   assert.match(
     normalizedPrompt,
-    /Use the question tool only if all user-visible text it displays can follow the selected language/,
+    /For every interactive choice, approval, clarification, or confirmation from any agent, call OpenCode's native `question` tool so the choices appear in its standard selectable dialog/,
   )
   assert.match(
     normalizedPrompt,
-    /If it automatically adds an English fallback.*ask the question in a normal message/,
+    /Supply the selected-language text in every agent-controlled field \(`header`, `question`, option labels and descriptions\)/,
   )
   assert.match(
     normalizedPrompt,
-    /Before sending a response or question-tool call, check that every human-readable string shown to the user is in the selected language/,
+    /do not write numbered choices in ordinary chat or add a duplicate custom-answer option/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If the native question tool is unavailable, do not substitute a prose list for a decision requiring the user's choice or consent/,
   )
   assert.match(
     normalizedPrompt,
     /Translate the visible labels and descriptions into the selected language.*keep the canonical mode values `development` and `documentation` unchanged/,
+  )
+})
+
+test("interactive agent questions use OpenCode's selectable dialog", async () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  const techLead = await readFile(
+    new URL("../templates/agents/tech-lead.md", import.meta.url),
+    "utf8",
+  )
+  const normalizedTechLead = techLead.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /call OpenCode's native `question` tool so the choices appear in its standard selectable dialog/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /collect all blocking questions left after the study into one request.*present them through OpenCode's native question dialog/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Before writing, show a summary of changes per file.*request confirmation through the same dialog/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Use the quoted heading and explanation as the dialog's question text, and turn each numbered response below into a separate selectable option/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Native question dialog \(every agent\).*A subagent reports the exact question, evidence, and selectable options to tech-lead/i,
+  )
+  assert.match(
+    normalizedTechLead,
+    /Present the exact question, evidence, and 2-4 selectable options by calling OpenCode's native `question` tool/i,
+  )
+  assert.match(
+    normalizedTechLead,
+    /Subagents must route questions to you rather than ask the user directly/i,
   )
 })
 
