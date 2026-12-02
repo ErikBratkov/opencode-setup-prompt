@@ -92,7 +92,7 @@ test("interactive agent questions use OpenCode's selectable dialog", async () =>
   )
   assert.match(
     normalizedPrompt,
-    /collect all blocking questions left after the study into one request.*present them through OpenCode's native question dialog/i,
+    /collect all independent blocking questions left after the study into a request.*present them through OpenCode's native question dialog/i,
   )
   assert.match(
     normalizedPrompt,
@@ -124,7 +124,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If Step 0 found an empty documentation set.*create the standard documentation structure there, including `diagrams\/er\/` and `contracts\/`, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
+    /If Step 0 found an empty documentation set.*create the standard shared\/cross-scope documentation structure there, including `diagrams\/er\/` and `contracts\/`, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
   )
   assert.match(
     normalizedPrompt,
@@ -218,11 +218,46 @@ test("HLD and LLD have distinct scopes and avoid duplicating canonical artifacts
   assert.match(architect, /HLD \(high-level design\).*describes the system as a whole/i)
   assert.match(architect, /LLD \(low-level design\).*only when the change is complex enough/i)
   assert.match(architect, /link to them from HLD\/LLD instead of copying their contents/i)
-  assert.match(analyst, /read the canonical local requirements, relevant HLD and any applicable component LLD/i)
+  assert.match(analyst, /read the documentation organization\/scope map.*relevant HLD and any applicable component LLD/i)
   assert.match(developer, /relevant ADRs, HLD, any applicable LLD/i)
   assert.match(reviewer, /HLD\/LLD separation/i)
   assert.match(techLead, /create\/update a component LLD only for substantial component-level complexity/i)
   assert.match(techLead, /HLD changes are warranted and accurate/i)
+})
+
+test("docs-as-code organization is selected before its documentation root and mapped for agents", async () => {
+  const organizationIndex = prompt.indexOf(
+    "**Documentation organization (Documentation mode only).**",
+  )
+  const rootIndex = prompt.indexOf("**Documentation root.**")
+  const [analyst, architect, developer, reviewer, techLead, tester] =
+    await Promise.all(
+      ["analyst", "architect", "developer", "reviewer", "tech-lead", "tester"].map(
+        async (agent) =>
+          readFile(
+            new URL(`../templates/agents/${agent}.md`, import.meta.url),
+            "utf8",
+          ),
+      ),
+    )
+  assert.ok(organizationIndex >= 0)
+  assert.ok(rootIndex > organizationIndex)
+  assert.match(prompt, /By business domains/i)
+  assert.match(prompt, /By systems\/services \(recommended when system boundaries are established\)/i)
+  assert.match(prompt, /By modules\/components/i)
+  assert.match(prompt, /Current shared tree by document type/i)
+  assert.match(prompt, /Use the question tool's built-in custom-answer entry/i)
+  assert.match(prompt, /ask dependent questions in order: in Documentation mode, first ask how to organize documentation; after the user selects an organization model, ask for the documentation root/i)
+  assert.match(prompt, /do not bundle the root-path question into this first choice/i)
+  assert.match(prompt, /Always record the organization choice in `\.opencode\/AGENTS\.md`, including `flat`/i)
+  assert.match(prompt, /default to the current shared tree by document type and report that default/i)
+  assert.match(prompt, /When a partitioned organization is selected, record its exact scope kind, stable IDs, canonical owners, and paths/i)
+  assert.match(analyst, /documentation organization\/scope map/i)
+  assert.match(architect, /documentation organization\/scope map/i)
+  assert.match(developer, /follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded/i)
+  assert.match(reviewer, /Documentation scope\/ownership/i)
+  assert.match(techLead, /documentation organization\/scope map \(when present\)/i)
+  assert.match(tester, /follow its organization\/scope map when recorded/i)
 })
 
 test("API and event contracts are documented before implementation", async () => {

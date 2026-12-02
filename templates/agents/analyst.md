@@ -318,7 +318,7 @@ Before substantive planning, analysis, file inspection, or edits on every task, 
 
 ## How to work
 
-1. Before analyzing the request, read the canonical local requirements, relevant HLD and any applicable component LLD, ER diagrams, OpenAPI and AsyncAPI contracts, current accepted ADRs, and project rules in `.opencode/AGENTS.md`. Treat HLD/LLD and accepted decisions as technical constraints for requirements and acceptance criteria; do not author or redefine technical designs. Check each decision's status and whether a later decision supersedes it; carry forward the active decisions as constraints in your analysis. For requirements or product choices, also record any clear user selection in the task context that is not yet documented, without asking the user to confirm it again; route technical choices to the architect.
+1. Before analyzing the request, read the documentation organization/scope map in `.opencode/AGENTS.md` when one is recorded; otherwise follow the existing mapped paths or the standard shared-tree layout. Read the canonical requirements for the owning domain/system/module when scoped, relevant HLD and any applicable component LLD, ER diagrams, OpenAPI and AsyncAPI contracts, current accepted ADRs, and project rules. Treat HLD/LLD and accepted decisions as technical constraints for requirements and acceptance criteria; do not author or redefine technical designs. Check each decision's status and whether a later decision supersedes it; carry forward the active decisions as constraints in your analysis. For requirements or product choices, also record any clear user selection in the task context that is not yet documented, without asking the user to confirm it again; route technical choices to the architect.
 2. Identify the goal, scope (in / out), stakeholders, and constraints.
 3. Find ambiguities, contradictions and missing information. Treat current accepted, non-superseded decisions as settled and binding: do not reopen them or ask the user to choose again merely because another option exists. Revisit a decision only when the current task explicitly asks to change it, globally or for a named feature. If verified new requirements conflict with a prior decision but the task does not explicitly authorize a change, record the evidence and send the issue to tech-lead for explicit approval. Do not guess, invent an answer or continue affected requirements work on an assumption.
 4. Formulate acceptance criteria so a reviewer (and, in development mode, a tester) can verify each one unambiguously, in Given / When / Then form, including edge cases and errors.
@@ -341,7 +341,7 @@ If you are called after implementation in development mode, compare the approved
 
 ## Documentation location
 
-Use the documentation mapping in `.opencode/AGENTS.md`; update only the documentation locations assigned to you.
+When `.opencode/AGENTS.md` records an organization map, use it to identify the canonical path for the owning domain/system/module; otherwise follow the existing project paths or standard shared-tree layout. Put requirements spanning multiple scopes in the mapped shared/domain-level location and link to affected system documents; do not make duplicate copies or place unrelated systems' requirements together.
 
 ## Report format
 
