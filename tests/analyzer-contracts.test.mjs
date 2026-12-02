@@ -300,6 +300,8 @@ test("development pipeline approves and hands off documentation before implement
   assert.match(developer, /canonical documentation root recorded in `\.opencode\/AGENTS\.md`/i)
   assert.match(developer, /current reviewer-approved OpenAPI contract/i)
   assert.match(developer, /implement strictly according to the approved OpenAPI contract/i)
+  assert.match(developer, /reviewer-approved AsyncAPI contract/i)
+  assert.match(developer, /implement strictly according to the approved AsyncAPI contract/i)
   assert.match(developer, /Do not create, edit, move or delete project documentation/i)
   assert.match(
     developerPermissions,
@@ -329,18 +331,24 @@ test("development pipeline approves and hands off documentation before implement
   assert.match(reviewer, /include the same local baseline given to the developer and tester/i)
   assert.match(reviewer, /report the exact question to tech-lead instead of guessing/i)
   assert.match(reviewer, /compare the changed code and tests with the same local documents/i)
-  assert.match(reviewer, /HTTP\/OpenAPI contract/i)
+  assert.match(reviewer, /API\/event contracts/i)
+  assert.match(reviewer, /applicable AsyncAPI contract/i)
   assert.match(reviewer, /canonical documentation root recorded in `\.opencode\/AGENTS\.md`/i)
   assert.match(tester, /compare the implementation and tests with the approved OpenAPI/i)
+  assert.match(tester, /approved AsyncAPI contract/i)
   assert.match(architect, /canonical documentation root from `\.opencode\/AGENTS\.md`/i)
   assert.match(architect, /complete, current OpenAPI contract covers that service before implementation/i)
-  assert.match(architect, /<documentation root>\/openapi\//i)
+  assert.match(architect, /<documentation root>\/contracts\//i)
+  assert.match(architect, /mapped AsyncAPI contract before implementation/i)
+  assert.match(architect, /load `asyncapi-spec-generation` through the native `skill` tool/i)
   assert.match(techLead, /reviewer approval of the complete OpenAPI contract before implementation/i)
+  assert.match(techLead, /reviewer approval of the applicable AsyncAPI contract before implementation/i)
   assert.match(techLead, /canonical documentation root from `\.opencode\/AGENTS\.md`/i)
   assert.match(analyst, /current accepted, non-superseded decisions as settled and binding/i)
   assert.match(analyst, /Record every user decision about requirements.*selected option and its source\/status/i)
-  assert.match(architect, /not already settled by an active accepted ADR or project rule/i)
-  assert.match(architect, /if PostgreSQL is the accepted database, do not reopen PostgreSQL versus Redis/i)
+  assert.match(architect, /not already settled by an active accepted ADR, project rule, or verified existing architecture\/configuration/i)
+  assert.match(architect, /if PostgreSQL is the accepted database, do not reopen the database choice/i)
+  assert.match(architect, /ask the user through tech-lead's native question dialog before choosing/i)
   assert.match(reviewer, /Decision continuity: compare the task and implementation with current accepted/i)
   assert.match(techLead, /Treat current accepted, non-superseded user decisions as binding/i)
   assert.match(techLead, /mark it accepted only when the user clearly chose it/i)
@@ -352,7 +360,9 @@ test("development pipeline approves and hands off documentation before implement
     /Every development task, including trivial edits, must be orchestrated by tech-lead/i,
   )
   assert.match(normalizedSetupPrompt, /documentation is maintained in both usage modes/i)
-  assert.match(normalizedSetupPrompt, /openapi.*when a service has HTTP operations/i)
+  assert.match(normalizedSetupPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
+  assert.match(normalizedSetupPrompt, /For every development task.*applicable API\/event contracts must be recorded.*before implementation/i)
+  assert.match(normalizedSetupPrompt, /If a consequential technical choice required by the task is not specified.*native question dialog/i)
   assert.match(normalizedSetupPrompt, /canonical local documentation/i)
   assert.match(normalizedSetupPrompt, /external, pasted or other-repository documents are source material only/i)
   assert.match(normalizedSetupPrompt, /Current accepted user decisions recorded in canonical documentation.*are binding by default/i)
@@ -362,6 +372,11 @@ test("development pipeline approves and hands off documentation before implement
     "utf8",
   )
   assert.match(openapiSkill, /reviewer-approved contract before implementation/i)
+  const asyncapiSkill = await readFile(
+    new URL("../templates/skills/asyncapi-spec-generation/SKILL.md", import.meta.url),
+    "utf8",
+  )
+  assert.match(asyncapiSkill, /review approval for the contract before implementation/i)
   assert.match(
     normalizedSetupPrompt,
     /If any agent encounters missing, ambiguous, contradictory or unverified information.*it must not invent an answer/i,

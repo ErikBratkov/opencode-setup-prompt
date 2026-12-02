@@ -124,7 +124,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If Step 0 found an empty documentation set, use the chosen root as the canonical source and create the standard documentation structure there, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
+    /If Step 0 found an empty documentation set.*create the standard documentation structure there, including `contracts\/`, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
   )
   assert.match(
     normalizedPrompt,
@@ -146,6 +146,28 @@ test("setup always creates shared rules and documentation skeletons", () => {
     normalizedPrompt,
     /Separately verify that `.opencode\/AGENTS\.md`, the chosen documentation root, and the standard documentation directories were created/i,
   )
+  assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
+  assert.match(normalizedPrompt, /create the chosen root and the standard subdirectories under it.*`contracts\/`/i)
+})
+
+test("API and event contracts are documented before implementation", async () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  const architect = await readFile(
+    new URL("../templates/agents/architect.md", import.meta.url),
+    "utf8",
+  )
+  const techLead = await readFile(
+    new URL("../templates/agents/tech-lead.md", import.meta.url),
+    "utf8",
+  )
+  assert.match(normalizedPrompt, /Map canonical OpenAPI and AsyncAPI locations.*`contracts\/`/i)
+  assert.match(normalizedPrompt, /identify `asyncapi-spec-generation` as recommended when present/i)
+  assert.match(architect, /create or update the mapped AsyncAPI contract before implementation/i)
+  assert.match(architect, /load `asyncapi-spec-generation` through the native `skill` tool/i)
+  assert.match(techLead, /reviewer approval of the applicable AsyncAPI contract before implementation/i)
+  assert.match(techLead, /not specified in the request, accepted ADRs, project rules or verifiable existing architecture\/configuration.*native user question/i)
+  assert.match(techLead, /database, cache, broker and persistence-model decisions/i)
+  assert.match(techLead, /Record every user choice about technical design.*in an accepted ADR/i)
 })
 
 test("AGENTS.md rules are rechecked dynamically and nearest scope takes precedence", () => {
