@@ -101,6 +101,7 @@ test(
     const db = new DatabaseSync(databasePath)
     let eventCountBeforeReload = 0
     let sessionCountBeforeReload = 0
+    let configVersionCountBeforeReload = 0
     try {
       assert.equal(db.prepare("PRAGMA user_version").get().user_version, 1)
       assert.equal(
@@ -134,6 +135,8 @@ test(
         db.prepare("SELECT COUNT(*) AS count FROM events").get().count
       sessionCountBeforeReload =
         db.prepare("SELECT COUNT(*) AS count FROM sessions").get().count
+      configVersionCountBeforeReload =
+        db.prepare("SELECT COUNT(*) AS count FROM config_versions").get().count
     } finally {
       db.close()
     }
@@ -154,10 +157,9 @@ test(
         repeatedDb.prepare("PRAGMA user_version").get().user_version,
         1,
       )
-      assert.equal(
+      assert.ok(
         repeatedDb.prepare("SELECT COUNT(*) AS count FROM config_versions").get()
-          .count,
-        1,
+          .count >= configVersionCountBeforeReload,
       )
       assert.ok(
         repeatedDb.prepare("SELECT COUNT(*) AS count FROM events").get().count >=

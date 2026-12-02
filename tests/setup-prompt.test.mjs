@@ -45,3 +45,31 @@ test("existing skill translation is opt-in and preserves user-owned prose by def
     /all human-readable prose in every skill under `\.opencode\/skills\/` must be in the selected language/i,
   )
 })
+
+test("language selection locks all follow-up dialogue to the chosen language", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /The very next response must acknowledge the choice in that language/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /translate every human-readable part—including its heading, question text, option labels, option descriptions, confirmation text, and free-text instructions/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Use the question tool only if all user-visible text it displays can follow the selected language/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If it automatically adds an English fallback.*ask the question in a normal message/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Before sending a response or question-tool call, check that every human-readable string shown to the user is in the selected language/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Translate the visible labels and descriptions into the selected language.*keep the canonical mode values `development` and `documentation` unchanged/,
+  )
+})
