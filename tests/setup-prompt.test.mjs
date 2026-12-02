@@ -213,7 +213,7 @@ test("HLD and LLD have distinct scopes and avoid duplicating canonical artifacts
     new URL("../templates/agents/tech-lead.md", import.meta.url),
     "utf8",
   )
-  assert.match(normalizedPrompt, /`architecture\/` holds high-level design \(HLD\).*`architecture\/components\/<component>\.md`/)
+  assert.match(normalizedPrompt, /The overall system HLD remains at shared `architecture\/overview\.md`; component design belongs in the component folder/)
   assert.match(normalizedPrompt, /Do not create an empty `components\/` directory or placeholder LLDs during setup/i)
   assert.match(architect, /HLD \(high-level design\).*describes the system as a whole/i)
   assert.match(architect, /LLD \(low-level design\).*only when the change is complex enough/i)
@@ -243,7 +243,7 @@ test("docs-as-code organization is selected before its documentation root and ma
           ),
       ),
     )
-  const [sharedTree, partitioned, systemScope] = await Promise.all([
+  const [sharedTree, partitioned, componentReadme, componentScope] = await Promise.all([
     readFile(
       new URL(
         "../templates/documentation/shared-tree/README.md",
@@ -260,7 +260,14 @@ test("docs-as-code organization is selected before its documentation root and ma
     ),
     readFile(
       new URL(
-        "../templates/documentation/partitioned/systems/_scope-template/README.md",
+        "../templates/documentation/partitioned/components/README.md",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+    readFile(
+      new URL(
+        "../templates/documentation/partitioned/components/_scope-template/README.md",
         import.meta.url,
       ),
       "utf8",
@@ -274,23 +281,27 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
   assert.match(prompt, /templates\/documentation\/shared-tree\//)
   assert.match(prompt, /templates\/documentation\/partitioned\//)
-  assert.match(prompt, /copy and adapt its directory descriptions into a new target root/i)
+  assert.match(prompt, /copy shared root descriptions and the selected organization guide/i)
   assert.match(prompt, /when the user chooses the existing documentation structure, do not copy either layout template/i)
   assert.match(prompt, /Translate copied template prose into the selected documentation language/i)
   assert.match(sharedTree, /Directory guide/)
   assert.match(sharedTree, /`contracts\/` — canonical OpenAPI and AsyncAPI contracts/)
   assert.match(partitioned, /root-level directories for genuinely shared or cross-scope material/i)
-  assert.match(systemScope, /`architecture\/overview\.md` — system HLD/)
+  assert.match(partitioned, /one `components\/` collection/i)
+  assert.match(componentReadme, /microservice, frontend application, migration repository/i)
+  assert.match(componentScope, /single living specification and development brief/i)
+  assert.match(componentScope, /overall system HLD remains at the shared `architecture\/` root/i)
   assert.match(prompt, /By business domains/i)
-  assert.match(prompt, /By systems\/services \(recommended when system boundaries are established\)/i)
-  assert.match(prompt, /By modules\/components/i)
+  assert.match(prompt, /By components \(recommended for service-oriented or multi-repository products\)/i)
+  assert.match(prompt, /including microservices, frontend applications, and migration repositories/i)
+  assert.doesNotMatch(prompt, /By systems\/services|By modules\/components/i)
   assert.match(prompt, /One shared tree by document type/i)
   assert.match(prompt, /Use the question tool's built-in custom-answer entry/i)
   assert.match(prompt, /Ask dependent Documentation-mode questions in order: if existing documentation was found, first ask whether to keep its current structure or configure a new one; if new structure is selected.*then ask for the documentation root/i)
   assert.match(prompt, /do not bundle the root-path question into this first choice/i)
-  assert.match(prompt, /Always record the organization choice in `\.opencode\/AGENTS\.md`, including `flat`/i)
+  assert.match(prompt, /Always record the organization choice in `\.opencode\/AGENTS\.md`, using `flat`, `domains`, `components`/i)
   assert.match(prompt, /default to the shared-tree template and report that default/i)
-  assert.match(prompt, /When a partitioned organization is selected, record its exact scope kind, stable IDs, canonical owners, and paths/i)
+  assert.match(prompt, /When a partitioned organization is selected, record its exact organization model, stable domain\/component IDs, canonical owners, and paths/i)
   assert.match(analyst, /documentation organization\/scope map/i)
   assert.match(architect, /documentation organization\/scope map/i)
   assert.match(developer, /follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded/i)
@@ -300,7 +311,7 @@ test("docs-as-code organization is selected before its documentation root and ma
 })
 
 test("living component specifications drive development without per-change files", async () => {
-  const [techLead, analyst, architect, developer, reviewer, tester, sharedSpec, systemSpec, subsystemSpec, moduleSpec] =
+  const [techLead, analyst, architect, developer, reviewer, tester, sharedSpec, componentSpec, componentReadme] =
     await Promise.all([
       "tech-lead",
       "analyst",
@@ -320,44 +331,45 @@ test("living component specifications drive development without per-change files
       ),
       readFile(
         new URL(
-          "../templates/documentation/partitioned/systems/_scope-template/specification.md",
+          "../templates/documentation/partitioned/components/_scope-template/specification.md",
           import.meta.url,
         ),
         "utf8",
       ),
       readFile(
         new URL(
-          "../templates/documentation/partitioned/subsystems/_scope-template/specification.md",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-      readFile(
-        new URL(
-          "../templates/documentation/partitioned/modules/_scope-template/specification.md",
+          "../templates/documentation/partitioned/components/_scope-template/README.md",
           import.meta.url,
         ),
         "utf8",
       ),
     ]))
 
-  assert.match(prompt, /named `spec-<short-kebab-description>\.md`/)
+  assert.match(prompt, /one living spec `spec-<short-kebab-description>\.md`/)
   assert.match(prompt, /Do not create per-change spec, plan, or task files/i)
   assert.match(prompt, /Keep the template-provided `\.gitkeep` in every documentation-tree directory/i)
-  assert.match(techLead, /one canonical living specification.*normative, prompt-like development brief/i)
+  assert.match(techLead, /each verified, independently maintained component has one canonical living specification.*normative, prompt-like development brief/i)
   assert.match(techLead, /They update it before implementation; the reviewer approves the updated baseline; the developer then updates code and tests/i)
   assert.match(techLead, /Do not create a new feature specification, plan, task file, or `changes\/` archive/i)
+  assert.match(techLead, /Whenever a task changes a canonical document or implementation, inspect the owning component specification and follow its links and references/i)
+  assert.match(techLead, /account for every relevant linked artifact as either updated or verified unchanged with evidence/i)
   assert.match(analyst, /update the same owning living component specification when agreed behavior changes, before implementation/i)
+  assert.match(analyst, /inspect its incoming and outgoing links and the related component spec, contracts, diagrams, and implementation references/i)
   assert.match(architect, /Update the same canonical living component specification when approved technical behavior or constraints change/i)
+  assert.match(architect, /Whenever a specification, contract, ADR, diagram, architecture page, or other canonical document changes, inspect its incoming and outgoing links/i)
   assert.match(developer, /Do not create or expect a separate per-change spec, plan, or task file/i)
   assert.match(reviewer, /behavior-changing task updates that same file/i)
+  assert.match(reviewer, /trace links\/references both from and to the changed artifact/i)
   assert.match(tester, /same approved living specification and baseline the developer received/i)
-  for (const spec of [sharedSpec, systemSpec, subsystemSpec, moduleSpec]) {
+  for (const spec of [sharedSpec, componentSpec]) {
     assert.match(spec, /## Requirements and acceptance criteria/i)
     assert.match(spec, /## Development brief/i)
     assert.match(spec, /update the implementation and tests to conform in the same task/i)
     assert.match(spec, /C4 and sequence diagrams, ER model, OpenAPI\/AsyncAPI contracts/i)
   }
+  assert.match(componentReadme, /service, frontend, or migration repository/i)
+  assert.match(componentReadme, /this component's single living specification and development brief/i)
+  assert.match(techLead, /Whenever a task changes a canonical document or implementation, inspect the owning component specification and follow its links and references to related requirements, acceptance criteria, ADRs, HLD, C4\/sequence\/ER diagrams, API\/event contracts, navigation pages, code, and tests/i)
 
   async function checkDirectoryMarkers(directory) {
     const entries = await readdir(directory, { withFileTypes: true })
@@ -376,6 +388,55 @@ test("living component specifications drive development without per-change files
   )
 })
 
+test("documentation setup branches correctly for empty, existing, flat, and partitioned projects", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+
+  assert.match(
+    normalizedPrompt,
+    /If Step 0 found no existing documentation set, skip the current\/new question/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /when none exists, configure the standard structure anew and report this default/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /For each verified or explicitly approved component, copy `specification-template\.md` as its one `spec-<short-kebab-description>\.md` into `specifications\//i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /include enough component scope in the filename to avoid collisions/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /copy the components collection guide and component template for each verified component/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /For each verified component, reuse one existing canonical page.*otherwise create one `spec-<short-kebab-description>\.md` in the component's established owner folder/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /When the user chooses the existing documentation structure, do not copy either layout template.*otherwise create one `spec-<short-kebab-description>\.md` per verified component/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If no suitable owner folder can be identified, ask before choosing a location/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /When the user chooses a new structure, keep all legacy sources read-only.*Never overwrite existing pages, templates, or diagrams/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /For \*\*Development mode only\*\*, ask how to treat existing documentation.*\(a\) \*\*Keep the existing documentation\*\*.*\(b\) \*\*Use the chosen path for new documents\*\*.*\(c\) \*\*Rework existing documentation/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /In Development mode, skip the current-vs-new and organization questions/i,
+  )
+})
+
 test("API and event contracts are documented before implementation", async () => {
   const normalizedPrompt = prompt.replace(/\s+/g, " ")
   const architect = await readFile(
@@ -386,7 +447,7 @@ test("API and event contracts are documented before implementation", async () =>
     new URL("../templates/agents/tech-lead.md", import.meta.url),
     "utf8",
   )
-  assert.match(normalizedPrompt, /Map canonical OpenAPI and AsyncAPI locations.*`contracts\/`/i)
+  assert.match(normalizedPrompt, /Map ER diagram, OpenAPI, and AsyncAPI paths.*those artifacts exist or are planned/i)
   assert.match(normalizedPrompt, /identify `asyncapi-spec-generation` as recommended when present/i)
   assert.match(architect, /create or update the mapped AsyncAPI contract before implementation/i)
   assert.match(architect, /load `asyncapi-spec-generation` through the native `skill` tool/i)

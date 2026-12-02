@@ -2,7 +2,7 @@
 
 ## Purpose and boundaries
 
-Describe the verified purpose, responsibilities, ownership, and boundaries of this system, subsystem, or module.
+Describe the verified component kind, purpose, responsibilities, ownership, and boundaries within the overall system.
 
 ## Current agreed behavior
 

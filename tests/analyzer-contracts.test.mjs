@@ -343,7 +343,7 @@ test("development pipeline approves and hands off documentation before implement
   assert.match(architect, /load `asyncapi-spec-generation` through the native `skill` tool/i)
   assert.match(techLead, /reviewer approval of the complete OpenAPI contract before implementation/i)
   assert.match(techLead, /reviewer approval of the applicable AsyncAPI contract before implementation/i)
-  assert.match(techLead, /canonical root and domain\/system\/subsystem\/module path from `\.opencode\/AGENTS\.md`/i)
+  assert.match(techLead, /canonical root and domain\/component path from `\.opencode\/AGENTS\.md`/i)
   assert.match(analyst, /current accepted, non-superseded decisions as settled and binding/i)
   assert.match(analyst, /Record every user decision about requirements.*selected option and its source\/status/i)
   assert.match(architect, /not already settled by an active accepted ADR, project rule, or verified existing architecture\/configuration/i)
