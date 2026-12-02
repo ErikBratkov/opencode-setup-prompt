@@ -124,7 +124,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If Step 0 found an empty documentation set.*create the standard documentation structure there, including `contracts\/`, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
+    /If Step 0 found an empty documentation set.*create the standard documentation structure there, including `diagrams\/er\/` and `contracts\/`, regardless of whether option \(a\), \(b\), or \(c\) was selected/i,
   )
   assert.match(
     normalizedPrompt,
@@ -147,7 +147,48 @@ test("setup always creates shared rules and documentation skeletons", () => {
     /Separately verify that `.opencode\/AGENTS\.md`, the chosen documentation root, and the standard documentation directories were created/i,
   )
   assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
+  assert.match(normalizedPrompt, /`diagrams\/er`/)
   assert.match(normalizedPrompt, /create the chosen root and the standard subdirectories under it.*`contracts\/`/i)
+})
+
+test("database schema changes follow an ER-first migration workflow", async () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  const architect = await readFile(
+    new URL("../templates/agents/architect.md", import.meta.url),
+    "utf8",
+  )
+  const developer = await readFile(
+    new URL("../templates/agents/developer.md", import.meta.url),
+    "utf8",
+  )
+  const techLead = await readFile(
+    new URL("../templates/agents/tech-lead.md", import.meta.url),
+    "utf8",
+  )
+  const reviewer = await readFile(
+    new URL("../templates/agents/reviewer.md", import.meta.url),
+    "utf8",
+  )
+  const tester = await readFile(
+    new URL("../templates/agents/tester.md", import.meta.url),
+    "utf8",
+  )
+  const erSkill = await readFile(
+    new URL("../templates/skills/er-diagram-design/SKILL.md", import.meta.url),
+    "utf8",
+  )
+  assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`diagrams\/er`/i)
+  assert.match(normalizedPrompt, /identify `er-diagram-design` as recommended when present/i)
+  assert.match(architect, /update the ER diagram first as the approved target schema.*reviewer approval before migration implementation/i)
+  assert.match(architect, /default is `<documentation root>\/diagrams\/er\/`/i)
+  assert.match(developer, /first confirm the ER target diagram is reviewer-approved, then write the migration directly from that model/i)
+  assert.match(developer, /load `er-diagram-design` with the native `skill` tool/i)
+  assert.match(techLead, /reviewer approval of the updated ER target model before the developer writes a migration/i)
+  assert.match(techLead, /The developer derives the migration from this approved diagram/i)
+  assert.match(reviewer, /ER target diagram was updated and approved before migration implementation/i)
+  assert.match(tester, /compare the resulting schema to the ER diagram/i)
+  assert.match(erSkill, /mark it clearly as planned\/pending migration/i)
+  assert.match(erSkill, /diagram must accurately describe the repository schema after the migration/i)
 })
 
 test("API and event contracts are documented before implementation", async () => {
