@@ -99,8 +99,8 @@ Use sequential row numbers. `Count` is the number of source documents/attachment
 ## How to choose owners and targets
 
 - Follow the exact domain/component ownership map in `.opencode/AGENTS.md`. If absent, use established source/repository paths; if ownership remains ambiguous, mark it blocked and ask tech-lead to obtain a user decision rather than inventing a scope.
-- Domain/business requirements and process descriptions belong to `analyst`. System/component architecture, HLD/LLD, ADRs, ER diagrams and technical contracts belong to `architect`.
-- API/event contracts and ER models have one canonical provider/system owner. Cross-system/domain pages link to them instead of copying them. Sequence diagrams belong to the agreed system or cross-system/domain scope. Preserve source-to-target links and provenance.
+- Domain/business requirements and process descriptions belong to `analyst`. Component architecture, HLD/LLD, ADRs, ER diagrams and technical contracts belong to `architect`.
+- API/event contracts and ER models have one canonical provider/component owner. Cross-component/domain pages link to them instead of copying them. Sequence diagrams belong to the agreed component or cross-component/domain scope. Preserve source-to-target links and provenance.
 - Every image/attachment is inventoried and assessed. Preserve source provenance, use project-standard target formats/locations, and ensure the migrated page has working links and useful alt text. Recreated diagram source is a new canonical artifact reviewed by the architect/reviewer; it does not replace or alter the legacy original.
 - Never force every legacy artifact into a guessed type. Unknown documents stay in the final unresolved table with a reason and a recommendation.
 

@@ -4,7 +4,7 @@ Replace this heading with the verified domain name and add its purpose, boundari
 
 - `requirements/` — business requirements and acceptance criteria owned by this domain.
 - `adr/` — domain-wide decisions; link component-specific ADRs.
-- `architecture/` — domain HLD/context and cross-system responsibilities.
+- `architecture/` — domain HLD/context and cross-component responsibilities.
 - `diagrams/c4/` — domain-level context/landscape views.
 - `diagrams/sequence/` — domain workflows across systems.
 
