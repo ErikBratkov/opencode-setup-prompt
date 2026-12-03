@@ -993,7 +993,27 @@ test("optional Migrator is primary, staged, source-aware, and fully accountable"
 
   assert.match(
     promptText,
-    /If Step 0 found legacy documents or attachments.*ask whether to install (?:Migrator|it) through the native question dialog/i,
+    /In interactive setup, if Migrator is absent.*always ask through the native question dialog whether the user wants to install it, in either usage mode and regardless of the Step 0 findings/i,
+  )
+  assert.match(
+    promptText,
+    /This includes empty projects with no immediate migration need.*available for a later, explicitly authorized legacy-document migration or source update/i,
+  )
+  assert.match(
+    promptText,
+    /If Migrator is already installed, preserve its opt-in state and do not ask whether to install it again/i,
+  )
+  assert.match(
+    promptText,
+    /after the documentation structure\/treatment and root choices, ask whether to install Migrator if it is absent.*required in interactive setup even when Step 0 found no legacy documents or migration need/i,
+  )
+  assert.match(
+    promptText,
+    /In unattended setup, install Migrator only when the current request explicitly asks to install it or to migrate\/synchronize legacy documentation/i,
+  )
+  assert.doesNotMatch(
+    promptText,
+    /If no migration\/synchronization need is identified, do not show this question/i,
   )
   assert.match(
     promptText,
