@@ -8,19 +8,47 @@ const prompt = await readFile(
 )
 
 test("optional catalog skill selection supports multiple choices", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
   assert.match(prompt, /Every catalog Skill is optional/i)
   assert.match(prompt, /offer every catalog Skill and let the user choose any combination, including none/i)
-  assert.match(prompt, /options must contain every catalog Skill ID exactly once; every Skill is optional/i)
+  assert.match(
+    normalizedPrompt,
+    /enumerate `<setup root>\/templates\/skills\/\*\/SKILL\.md`; every result is one catalog entry whose ID is its immediate parent directory/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Create exactly one distinct selectable option per ID.*compare the option-label ID set and count.*fix any missing, extra, merged, or duplicate option/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Recommendation affects ordering, marker, and descriptions only; it never filters availability/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /split the complete catalog across multiple multi-select questions instead of truncating it/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /ask a separate native yes\/no question for every ID rather than offering a single-choice menu of IDs/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not add a "Do not install skills" option: the user installs none by leaving all Skill choices unchecked/i,
+  )
+  assert.match(normalizedPrompt, /Keep each exact catalog ID in its option label/i)
   assert.match(prompt, /Set multi-select \(`multiple: true` or its equivalent\)/i)
-  assert.match(prompt, /Put Skills marked recommended by the current mode's policy first and suffix their labels with `\(Recommended\)`/i)
+  assert.match(
+    normalizedPrompt,
+    /put currently recommended Skills first and suffix their labels with `\(Recommended\)`/i,
+  )
   assert.match(prompt, /OpenCode 2\.4\.4 question options support `label` and `description` but no preselection field/i)
-  assert.match(prompt, /do not invent a `selected` property or claim that recommended options are already checked/i)
+  assert.match(
+    normalizedPrompt,
+    /do not invent a `selected` property or claim that recommended options are already checked/i,
+  )
   assert.match(prompt, /For Documentation mode, recommend all Skills except those primarily for writing, reviewing, or testing code\/code frameworks and external-system integrations not verified as active/i)
   assert.match(prompt, /dynamically classify future additions by their descriptions and full content/i)
   assert.match(prompt, /Agents must load and follow a selected\/installed Skill whenever its scope matches their task; it takes priority over generic agent guidance/i)
-  assert.match(prompt, /never use a single-choice menu of skill IDs/i)
-  assert.match(prompt, /If the dialog cannot offer multi-select, ask repeated single-select questions through the same native dialog/i)
-  assert.match(prompt, /never replace it with a numbered chat list/i)
 })
 
 test("setup source permissions are checked before target writes", () => {
