@@ -50,7 +50,8 @@
 
 ## Repository hygiene
 
-- Keep file names stable, lowercase and descriptive. Follow an established project convention; when none exists, use `req--<short-kebab-description>.md` for requirements, `adr--<short-kebab-description>.md` for ADRs, `seq-<short-kebab-description>.puml` for sequence diagrams, and `c4-l<n>-<short-kebab-description>.puml` for C4 diagrams. Requirement IDs inside documents may remain numbered (for example, `FR-1` and `AC-1`); do not add numeric counters to these filenames.
+- Keep file names stable, lowercase and descriptive. Follow an established project convention; when none exists, use `req-<short-kebab-description>.md` for requirements, `adr-<short-kebab-description>.md` for ADRs, `seq-<short-kebab-description>.puml` for sequence diagrams, and `c4-l<n>-<short-kebab-description>.puml` for C4 diagrams. Requirement IDs inside documents may remain numbered (for example, `FR-1` and `AC-1`); do not add numeric counters to these filenames.
+- Compose each default prefixed filename as one fixed prefix plus one normalized slug, with exactly one hyphen between them. Lowercase the slug, trim leading/trailing hyphens, collapse repeated hyphens, and remove the same prefix if it is already at the start of the title or slug. For example, an ADR titled `ADR: API versioning` becomes `adr-api-versioning.md`, not a repeated-prefix or doubled-separator name. Treat earlier setup-generated filename defaults with a doubled separator as stale guidance, not an established project convention by themselves. Follow verified project naming when present; never rename existing canonical files just to normalize them.
 - Avoid orphan pages: every page is reachable from navigation or a canonical index.
 - Keep one `README` entry point; use it for what the project is, why it exists, how to start, where the full docs are and how to contribute.
 - Put generated artifacts, caches and build output outside the docs source or ignore them in git.

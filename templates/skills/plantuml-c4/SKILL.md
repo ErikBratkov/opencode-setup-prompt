@@ -25,6 +25,8 @@ The default location is `.opencode/docs/diagrams/c4/`. Use lowercase kebab-case 
 
 The `c4-l<n>-` prefix is mandatory and its level must match the file content. Never create a C4 diagram without the level in its name, and never put one level in the name and another in the diagram. Since PlantUML identifiers cannot contain hyphens, the `@startuml` identifier is the filename stem with hyphens replaced by underscores.
 
+The suffix after the fixed `c4-l<n>-` prefix is one normalized slug: do not add a leading separator or repeat the prefix/level. Collapse repeated hyphens in the slug to one.
+
 Prefer the project's documentation paths. If the project has an established naming convention, preserve it when editing existing files; for new C4 files use the lowercase kebab-case patterns above unless the project documents another required form. Keep an existing compliant name when editing the file; if a task requires renaming, report the old and new paths.
 
 ## Non-negotiables

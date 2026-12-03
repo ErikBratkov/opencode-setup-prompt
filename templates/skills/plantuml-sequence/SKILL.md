@@ -16,7 +16,7 @@ Detailed rules live next to this file; read only the ones you need:
 ## Non-negotiables
 
 - Trace the scenario in requirements, code, API contracts, events and integrations. Separate implemented behavior from proposed behavior and flag unknown callers. Do not invent endpoints, methods, event names or replies.
-- One file per coherent process. Unless the project has an established convention, name it `seq-<short-kebab-description>.puml`. Use a valid PlantUML identifier with hyphens replaced by underscores, for example `seq_create_order`.
+- One file per coherent process. Unless the project has an established convention, name it `seq-<short-kebab-description>.puml`, with exactly one hyphen after `seq`; normalize the slug so it has no leading hyphen or repeated `seq-` prefix. Use a valid PlantUML identifier with hyphens replaced by underscores, for example `seq_create_order`.
 - Use native PlantUML sequence syntax only: no remote `!include`, proprietary macros, image-based participants or external rendering dependencies.
 - Keep the diagram focused and split long flows rather than shrinking labels to unreadable text.
 - Validate the source, syntax and rendering honestly, and report what was and was not executed.

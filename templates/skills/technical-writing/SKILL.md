@@ -38,6 +38,7 @@ Read next to this file with the file-reading tool. Read `docs-as-code.md` and `i
 - Keep one source of truth. Link to the canonical page instead of copying the same explanation into several files.
 - Code examples must be runnable for the documented version, or explicitly marked as illustrative and unverified.
 - Use the project's terminology and language. Add a term to the glossary or terminology page instead of inventing synonyms.
+- For a new default-prefixed filename, join the fixed prefix to one normalized lowercase kebab-case slug with exactly one hyphen. Trim leading/trailing hyphens, collapse repeated hyphens in the slug, and remove a duplicate prefix already present in the title. Do not create accidental doubled separators or repeated prefixes. Follow a verified project convention when one exists, and never rename existing canonical files solely to normalize them.
 - Do not delete outdated pages silently. Mark them deprecated or superseded, link the replacement and keep the history.
 - Do not expose secrets, personal data, internal hostnames or customer data in examples, screenshots or logs.
 - External links and claims follow the project's external access policy; do not add unverified sources.

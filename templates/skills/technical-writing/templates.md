@@ -139,7 +139,8 @@ Links to ADRs and reference.
 
 ## Requirements
 
-Recommended filename: `req--<short-kebab-description>.md` (unless the project has an established convention).
+Recommended filename: `req-<short-kebab-description>.md` (unless the project has an established convention).
+Use the prefix once, followed by one hyphen and a normalized slug; do not start the slug with another hyphen or repeat `req-`.
 
 ```markdown
 # <Topic> requirements
@@ -171,12 +172,13 @@ AC-1 ... (Given / When / Then)
 
 ## ADR
 
-Recommended filename: `adr--<short-kebab-description>.md` (unless the project has an established convention).
+Recommended filename: `adr-<short-kebab-description>.md` (unless the project has an established convention).
+Use the prefix once, followed by one hyphen and a normalized slug; do not start the slug with another hyphen or repeat `adr-`.
 
 ```markdown
 # <Decision title>
 
-- Status: proposed / accepted / deprecated / superseded by <adr--short-description>.md
+- Status: proposed / accepted / deprecated / superseded by adr-<short-description>.md
 - Date:
 - Owners:
 

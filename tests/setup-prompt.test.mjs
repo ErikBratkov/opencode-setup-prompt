@@ -569,6 +569,63 @@ test("HLD and LLD have distinct scopes and avoid duplicating canonical artifacts
   assert.match(techLead, /HLD changes are warranted and accurate/i)
 })
 
+test("default prefixed documentation filenames use one normalized separator", async () => {
+  const sourcePaths = [
+    "../opencode-setup-prompt.md",
+    "../templates/agents/analyst.md",
+    "../templates/agents/architect.md",
+    "../templates/skills/technical-writing/SKILL.md",
+    "../templates/skills/technical-writing/docs-as-code.md",
+    "../templates/skills/technical-writing/information-architecture.md",
+    "../templates/skills/technical-writing/templates.md",
+    "../templates/skills/technical-writing/api-and-diagrams.md",
+    "../templates/skills/plantuml-sequence/SKILL.md",
+    "../templates/skills/plantuml-sequence/source-format.md",
+    "../templates/skills/plantuml-c4/SKILL.md",
+    "../templates/skills/er-diagram-design/SKILL.md",
+  ]
+  const sources = await Promise.all(
+    sourcePaths.map((path) =>
+      readFile(new URL(path, import.meta.url), "utf8"),
+    ),
+  )
+  const allGuidance = sources.join("\n")
+  const [
+    setupPrompt,
+    analyst,
+    architect,
+    technicalWriting,
+    docsAsCode,
+    informationArchitecture,
+    templates,
+    apiAndDiagrams,
+    sequenceSkill,
+    sequenceFormat,
+    c4Skill,
+    erSkill,
+  ] = sources
+
+  assert.match(setupPrompt, /requirements use `req-<short-kebab-description>\.md` and ADRs use `adr-<short-kebab-description>\.md`/)
+  assert.match(setupPrompt, /exactly one hyphen between its fixed prefix and normalized slug/i)
+  assert.match(analyst, /use `req-<short-kebab-description>\.md`.*no leading\/repeated hyphens or duplicate `req-` prefix/i)
+  assert.match(architect, /use `adr-<short-kebab-description>\.md`.*no leading\/repeated hyphens or duplicate `adr-` prefix/i)
+  assert.match(technicalWriting, /fixed prefix to one normalized lowercase kebab-case slug with exactly one hyphen/i)
+  assert.match(docsAsCode, /one fixed prefix plus one normalized slug, with exactly one hyphen between them/i)
+  assert.match(docsAsCode, /remove the same prefix if it is already at the start of the title or slug/i)
+  assert.match(informationArchitecture, /`req-<short-kebab-description>\.md`.*`adr-<short-kebab-description>\.md`.*`seq-<short-kebab-description>\.puml`/)
+  assert.match(templates, /Recommended filename: `req-<short-kebab-description>\.md`/)
+  assert.match(templates, /Recommended filename: `adr-<short-kebab-description>\.md`/)
+  assert.match(apiAndDiagrams, /exactly one separator hyphen between the fixed prefix and a normalized slug/i)
+  assert.match(sequenceSkill, /exactly one hyphen after `seq`/)
+  assert.match(sequenceFormat, /exactly one hyphen after `seq`/)
+  assert.match(c4Skill, /suffix after the fixed `c4-l<n>-` prefix is one normalized slug/i)
+  assert.match(erSkill, /exactly one hyphen after `er`/)
+  assert.doesNotMatch(
+    allGuidance,
+    /(?:req|adr|seq)--<short-kebab-description>/,
+  )
+})
+
 test("docs-as-code organization is selected before its documentation root and mapped for agents", async () => {
   const existingStructureIndex = prompt.indexOf(
     "**Existing documentation structure (Documentation mode with existing documentation).**",
