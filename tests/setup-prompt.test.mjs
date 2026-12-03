@@ -944,9 +944,15 @@ test("optional Migrator is primary, staged, source-aware, and fully accountable"
   assert.match(readme, /Migrator is an opt-in standalone agent/)
   assert.match(readme, /select \*\*Migrator\*\* in the agent selector/)
   assert.match(readme, /Migrate \.\/legacy-docs with source links\./)
+  assert.match(
+    readme,
+    /Migrate \.\/legacy-docs as a full transfer to docs-as-code; do not retain links to legacy source documents\./,
+  )
+  assert.match(readme, /internal links point to the new canonical documents.*external citations remain/i)
   assert.doesNotMatch(readme, /opencode run --agent migrator/)
-  assert.match(readme, /review and approve the inventory before transfer/i)
-  assert.match(readme, /one document per run and leaves legacy sources unchanged/)
+  assert.match(readme, /review and approve the\s+inventory before transfer/i)
+  assert.match(readme, /Both modes leave\s+legacy sources unchanged/i)
+  assert.match(readme, /It processes one document per run/i)
   assert.doesNotMatch(promptText, /opencode run --agent migrator/i)
   assert.match(promptText, /select Migrator in the agent selector/i)
   assert.match(

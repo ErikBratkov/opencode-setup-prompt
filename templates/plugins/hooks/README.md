@@ -146,6 +146,21 @@ For OpenCode 2.4.x, a `session.idle` hook is dispatched from
 `session.execution.succeeded`, the completion event exposed by that runtime.
 If both event keys are configured, both groups run for the same successful turn.
 
+### Model HTTP requests (OpenCode 2.4.4+)
+
+OpenCode 2.4.4 added the `session.http.request` plugin hook
+([release notes](https://opencode.ai/changelog/v2.4.4),
+[API change](https://github.com/anomalyco/opencode/pull/67635)), registered as
+`ctx.session.hook("http.request", handler)`. Its event has an optional
+`response?: Response` field; setting `event.response` answers the model HTTP
+request directly instead of sending it. Normal response handling continues,
+including registered `http.response` hooks.
+
+This is a runtime hook, not an event from `ctx.event.subscribe`, which this
+plugin uses. It is therefore not a valid `hooks.yml` event and cannot be
+configured through this plugin. Use a separate plugin with an
+`http.request` handler for custom gateways, mocks, or request interception.
+
 ## How a hook runs
 
 The plugin runs each hook in the triggering session. It attaches configured

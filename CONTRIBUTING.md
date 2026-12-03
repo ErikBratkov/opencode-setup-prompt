@@ -54,7 +54,7 @@ node --test tests/*.test.mjs
 ```
 
 GitHub Actions runs the test suite on pushes and pull requests. CI installs an
-OpenCode V2 CLI in the `>=2.4.3 <3.0.0` range; the plugin discovery smoke tests
+OpenCode V2 CLI in the `>=2.4.4 <3.0.0` range; the plugin discovery smoke tests
 are required there. Locally, those tests are skipped when OpenCode V2 is not
 installed. The weekly OpenCode V2 canary runs the full suite against the latest
 CLI. Dependabot checks GitHub Actions, pre-commit hooks, and npm dependencies

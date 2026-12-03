@@ -22,10 +22,12 @@ Analyzer and Hooks are opt-in plugins; Migrator is an opt-in standalone agent. I
 
 Install interactively by choosing **Yes**, or explicitly request `Install Analyzer.` in unattended setup.
 
-Analyzer is a local, read-only telemetry agent. It is separate from the core team, runs without `tech-lead`, and does not become the default agent. No package install or manifest change is needed. Run it with:
+Analyzer is a local, read-only telemetry agent. It is separate from the core team, runs without `tech-lead`, and does not become the default agent. No package install or manifest change is needed.
 
-```bash
-opencode run --agent analyzer "Summarize agent behavior for the last 7 days."
+Open the target repository in OpenCode, select **Analyzer** in the agent selector, and prompt it to analyze telemetry, for example:
+
+```text
+Analyze agent behavior for the last 7 days.
 ```
 
 Its database is `.opencode/plugins/analyzer/data.sqlite`. It does not store
@@ -54,10 +56,22 @@ Install interactively by choosing **Yes**, or explicitly request `Install Migrat
 
 Migrator inventories and migrates approved legacy documentation. It is a standalone agent, not the default or part of the `tech-lead` pipeline. Installation does not start a migration or authorize external access.
 
-Open the target repository in OpenCode, select **Migrator** in the agent selector, and prompt it with the approved source and migration mode, for example:
+Open the target repository in OpenCode, select **Migrator** in the agent selector, and prompt it with the approved source and migration mode:
+
+With links to the original source:
 
 ```text
 Migrate ./legacy-docs with source links.
 ```
 
-Replace `./legacy-docs` with the approved source path. Migrator inventories first; review and approve the inventory before transfer. It processes one document per run and leaves legacy sources unchanged.
+For a full transfer without links back to legacy documents:
+
+```text
+Migrate ./legacy-docs as a full transfer to docs-as-code; do not retain links to legacy source documents.
+```
+
+Replace `./legacy-docs` with the approved source path. In full-transfer mode,
+internal links point to the new canonical documents, external citations remain,
+and source paths/provenance are kept in `.migration/` only. Both modes leave
+legacy sources unchanged. Migrator inventories first; review and approve the
+inventory before transfer. It processes one document per run.
