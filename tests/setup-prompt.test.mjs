@@ -13,6 +13,18 @@ test("optional catalog skill selection supports multiple choices", () => {
   assert.match(prompt, /offer every catalog Skill and let the user choose any combination, including none/i)
   assert.match(
     normalizedPrompt,
+    /Do not ask the user to choose Skills from a Markdown table, chat list, or free-text reply.*The native multi-select dialog below is the sole selector/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /A catalog table, if shown for reference, is informational only.*must not contain checkboxes or ask the user to select rows/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /After any optional informational overview, ask which Skills to install through a separate native question dialog; this dialog alone collects the selection/i,
+  )
+  assert.match(
+    normalizedPrompt,
     /enumerate `<setup root>\/templates\/skills\/\*\/SKILL\.md`; every result is one catalog entry whose ID is its immediate parent directory/i,
   )
   assert.match(
