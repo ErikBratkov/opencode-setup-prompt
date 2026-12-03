@@ -612,14 +612,25 @@ test("docs-as-code organization is selected before its documentation root and ma
   const documentationTemplateFiles = await listFiles(
     new URL("../templates/documentation/", import.meta.url),
   )
+  const documentationTemplateIDs = (
+    await readdir(new URL("../templates/documentation/", import.meta.url), {
+      withFileTypes: true,
+    })
+  )
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+  assert.ok(documentationTemplateIDs.includes("shared-by-type"))
+  assert.ok(documentationTemplateIDs.includes("component-scoped"))
+  assert.ok(!documentationTemplateIDs.includes("shared-tree"))
+  assert.ok(!documentationTemplateIDs.includes("partitioned"))
   assert.ok(existingStructureIndex >= 0)
   assert.ok(organizationIndex > existingStructureIndex)
   assert.ok(rootIndex > organizationIndex)
   assert.match(prompt, /Use the current structure.*Configure a new structure/s)
   assert.match(prompt, /not merely because files were exported into the repository/i)
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
-  assert.match(prompt, /templates\/documentation\/shared-tree\//)
-  assert.match(prompt, /templates\/documentation\/partitioned\//)
+  assert.match(prompt, /templates\/documentation\/shared-by-type\//)
+  assert.match(prompt, /templates\/documentation\/component-scoped\//)
   assert.match(prompt, /For any future template, inspect its actual directory structure and create only that structure and verified scope folders/i)
   assert.match(prompt, /8b\. Verify the organization question lists every usable top-level directory.*exactly once, plus the native custom-answer entry/i)
   assert.match(prompt, /If a matching writing or diagram Skill was selected and installed, its guidance takes priority/i)
@@ -629,8 +640,12 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /The system HLD is `<documentation root>\/architecture\/overview\.md`/)
   assert.match(prompt, /Map existing general\/system-wide documents to these shared paths; do not copy them into each component folder/i)
   assert.match(prompt, /`<documentation root>\/domains\/<domain-id>\/`/)
+  assert.match(
+    prompt,
+    /domains\/<domain-id>\/` only when Step 0 confirms business-area material genuinely spans multiple components; create no domain folders without that evidence/i,
+  )
   assert.match(prompt, /`<documentation root>\/components\/<component-id>\/spec-<short-kebab-description>\.md`/)
-  assert.match(prompt, /In a partitioned model, `<documentation root>\/specifications\/` is the catalog\/index.*individual component specifications belong under their component folders/i)
+  assert.match(prompt, /In a component-scoped model, `<documentation root>\/specifications\/` is the catalog\/index.*individual component specifications belong under their component folders/i)
   assert.match(prompt, /If the current source documents are general for the whole system, map them to shared paths/i)
   assert.match(prompt, /8a\. If the organization is `components` or a custom domain\/component hierarchy/i)
   assert.match(prompt, /Do not copy Markdown pages from documentation templates/i)
@@ -661,8 +676,8 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /Offer every discovered template as a single-select choice/i)
   assert.match(prompt, /rely on the question tool's built-in custom-answer entry for a user-defined organization/i)
   assert.match(prompt, /clear, reader-friendly label derived from its actual layout rather than the raw directory ID/i)
-  assert.match(prompt, /Shared documentation by document type.*template ID: `shared-tree`, source `templates\/documentation\/shared-tree\//i)
-  assert.match(prompt, /Business domains and components.*template ID: `partitioned`, source `templates\/documentation\/partitioned\//i)
+  assert.match(prompt, /Shared documentation organized by type.*template ID: `shared-by-type`, source `templates\/documentation\/shared-by-type\//i)
+  assert.match(prompt, /Component-scoped documentation with shared catalogs.*template ID: `component-scoped`, source `templates\/documentation\/component-scoped\//i)
   assert.match(prompt, /`components\/<component-id>\/` for each verified independently maintained component/i)
   assert.match(prompt, /Do not treat domains as a third built-in template unless a matching top-level template directory is discovered/i)
   assert.doesNotMatch(prompt, /^- \*\*By business domains\*\*/m)
@@ -673,14 +688,14 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /do not bundle the root-path question into this choice/i)
   assert.match(prompt, /record the exact discovered template ID and resulting organization model in `\.opencode\/AGENTS\.md`/i)
   assert.doesNotMatch(prompt, /using `flat`, `domains`, `components`/)
-  assert.match(prompt, /use `shared-tree` only if it exists/i)
-  assert.match(prompt, /When the component-partitioned organization is selected, record its exact model, stable component IDs, canonical owners, and paths/i)
+  assert.match(prompt, /use `shared-by-type` only if it exists/i)
+  assert.match(prompt, /When the component-scoped organization is selected, record its exact model, stable component IDs, canonical owners, and paths/i)
   assert.match(analyst, /documentation organization\/scope map.*map verified existing canonical paths first/i)
   assert.match(architect, /documentation organization\/scope map.*map verified existing canonical paths first/i)
   assert.match(developer, /follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded; otherwise map verified existing canonical paths first/i)
   assert.match(reviewer, /Documentation scope\/ownership.*maintained existing path\/navigation/i)
   assert.match(techLead, /documentation organization\/scope map \(when present\)/i)
-  assert.match(techLead, /follow verified maintained project paths and use the standard shared-tree layout only when no maintained structure exists/i)
+  assert.match(techLead, /follow verified maintained project paths and use the standard shared-by-type layout only when no maintained structure exists/i)
   assert.match(tester, /follow its organization\/scope map when recorded; otherwise map verified existing canonical paths first/i)
 })
 
@@ -756,9 +771,11 @@ test("living component specifications use the selected Skill when available", as
   assert.match(reviewer, /If `specification-writing` is installed and a component specification is in scope, use its quality checklist/i)
   assert.match(specSkill, /exactly one canonical living specification for each verified/i)
   assert.match(specSkill, /Name each new specification with the `spec-` prefix/i)
+  assert.match(specSkill, /shared-by-type layouts use.*component-scoped layouts use/i)
   assert.match(specSkill, /Do not copy an old specification outline from them/i)
   assert.match(specWorkflow, /analyst-owned sections/i)
   assert.match(specWorkflow, /architect-owned sections/i)
+  assert.match(specWorkflow, /Shared-by-type layout:.*Component-scoped layout:/s)
   assert.match(specOutline, /## Requirements and acceptance criteria/i)
   assert.match(specOutline, /## Development brief/i)
   assert.match(specOutline, /update this same specification before implementation/i)
@@ -766,7 +783,7 @@ test("living component specifications use the selected Skill when available", as
   await assert.rejects(
     readFile(
       new URL(
-        "../templates/documentation/shared-tree/specifications/specification-template.md",
+        "../templates/documentation/shared-by-type/specifications/specification-template.md",
         import.meta.url,
       ),
       "utf8",
@@ -776,7 +793,7 @@ test("living component specifications use the selected Skill when available", as
   await assert.rejects(
     readFile(
       new URL(
-        "../templates/documentation/partitioned/components/_scope-template/specification.md",
+        "../templates/documentation/component-scoped/components/_scope-template/specification.md",
         import.meta.url,
       ),
       "utf8",
@@ -802,7 +819,7 @@ test("living component specifications use the selected Skill when available", as
   )
 })
 
-test("documentation setup branches correctly for empty, existing, flat, and partitioned projects", () => {
+test("documentation setup branches correctly for empty, existing, flat, and component-scoped projects", () => {
   const normalizedPrompt = prompt.replace(/\s+/g, " ")
 
   assert.match(
@@ -823,7 +840,7 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /materialize component\/domain skeleton directories only for verified IDs/i,
+    /materialize component folders only for verified components and domain folders only for verified cross-component material/i,
   )
   assert.match(
     normalizedPrompt,

@@ -6,8 +6,8 @@ Read `.opencode/AGENTS.md` and follow its documentation organization and compone
 
 Use the mapped canonical path:
 
-- Shared tree: `<documentation root>/specifications/spec-<short-kebab-description>.md`
-- Component-partitioned tree: `<documentation root>/components/<component-id>/spec-<short-kebab-description>.md`
+- Shared-by-type layout: `<documentation root>/specifications/spec-<short-kebab-description>.md`
+- Component-scoped layout: `<documentation root>/components/<component-id>/spec-<short-kebab-description>.md`
 - Existing/custom structure: the exact mapped owner path
 
 New specifications must start with `spec-`. Preserve an existing canonical filename when updating it unless the user approves a rename and all links/navigation can be updated safely.

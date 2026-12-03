@@ -23,7 +23,7 @@ Treat `specification-outline.md` as an authoring guide, not a file to copy verba
 
 - Keep exactly one canonical living specification for each verified, independently maintained component. Do not create one for an unverified or hypothetical component.
 - Name each new specification with the `spec-` prefix, for example `spec-orders-service.md`. Use a concise, stable kebab-case suffix and avoid duplicate filenames.
-- Follow the canonical path recorded in `.opencode/AGENTS.md`: shared-tree layouts use `<documentation root>/specifications/`; component-partitioned layouts use `<documentation root>/components/<component-id>/`; retained or custom layouts use their mapped owner path.
+- Follow the canonical path recorded in `.opencode/AGENTS.md`: shared-by-type layouts use `<documentation root>/specifications/`; component-scoped layouts use `<documentation root>/components/<component-id>/`; retained or custom layouts use their mapped owner path.
 - Use this Skill to author or update specifications. Documentation layout templates provide only catalog directories and `.gitkeep`; do not copy an old specification outline from them.
 - Describe only current, agreed behavior and verified project constraints. Mark unknowns and proposed behavior clearly; do not guess.
 - Update the same canonical specification when approved behavior or technical constraints change. Do not create per-change, per-feature, plan, or task specifications.
