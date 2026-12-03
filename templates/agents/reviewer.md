@@ -10,9 +10,6 @@ permissions:
     effect: deny
   - action: shell
     resource: "*"
-    effect: allow
-  - action: shell
-    resource: "*git *push*"
     effect: ask
   - action: shell
     resource: "*git *push*--force*"
@@ -54,233 +51,29 @@ permissions:
     resource: "*git *switch*--discard-changes*"
     effect: deny
   - action: shell
-    resource: "*rm *-r*"
-    effect: ask
-  - action: shell
-    resource: "*rm *-R*"
-    effect: ask
-  - action: shell
-    resource: "*rm *-f*"
-    effect: ask
-  - action: shell
-    resource: "*rm *--recursive*"
-    effect: ask
-  - action: shell
-    resource: "*rm *--force*"
-    effect: ask
-  - action: shell
     resource: "*sudo*"
     effect: deny
   - action: shell
-    resource: "*git *clone*"
-    effect: ask
-  - action: shell
-    resource: "*git *fetch*"
-    effect: ask
-  - action: shell
-    resource: "*git *pull*"
-    effect: ask
-  - action: shell
-    resource: "*git *submodule*"
-    effect: ask
-  - action: shell
-    resource: "*git *ls-remote*"
-    effect: ask
-  - action: shell
-    resource: "*git *remote *update*"
-    effect: ask
-  - action: shell
-    resource: "*curl *"
-    effect: ask
-  - action: shell
-    resource: "*wget *"
-    effect: ask
-  - action: shell
-    resource: "*ssh *"
-    effect: ask
-  - action: shell
-    resource: "*scp *"
-    effect: ask
-  - action: shell
-    resource: "*sftp *"
-    effect: ask
-  - action: shell
-    resource: "*telnet *"
-    effect: ask
-  - action: shell
-    resource: "*ftp *"
-    effect: ask
-  - action: shell
-    resource: "*nc *"
-    effect: ask
-  - action: shell
-    resource: "*netcat *"
-    effect: ask
-  - action: shell
-    resource: "*rsync *"
-    effect: ask
-  - action: shell
-    resource: "*psql *"
-    effect: ask
-  - action: shell
-    resource: "*mysql *"
-    effect: ask
-  - action: shell
-    resource: "*mariadb *"
-    effect: ask
-  - action: shell
-    resource: "*mongosh *"
-    effect: ask
-  - action: shell
-    resource: "*mongo *"
-    effect: ask
-  - action: shell
-    resource: "*redis-cli *"
-    effect: ask
-  - action: shell
-    resource: "*sqlcmd *"
-    effect: ask
-  - action: shell
-    resource: "*sqlplus *"
-    effect: ask
-  - action: shell
-    resource: "*gh *"
-    effect: ask
-  - action: shell
-    resource: "*glab *"
-    effect: ask
-  - action: shell
-    resource: "*rclone *"
-    effect: ask
-  - action: shell
-    resource: "*gsutil *"
-    effect: ask
-  - action: shell
-    resource: "*install*"
-    effect: ask
-  - action: shell
-    resource: "*pip *download*"
-    effect: ask
-  - action: shell
-    resource: "*uv *add*"
-    effect: ask
-  - action: shell
-    resource: "*uv *sync*"
-    effect: ask
-  - action: shell
-    resource: "*uv *lock*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *add*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *update*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *lock*"
-    effect: ask
-  - action: shell
-    resource: "*npm *ci*"
-    effect: ask
-  - action: shell
-    resource: "*npm *publish*"
-    effect: ask
-  - action: shell
-    resource: "*npx *"
-    effect: ask
-  - action: shell
-    resource: "*yarn *add*"
-    effect: ask
-  - action: shell
-    resource: "*pnpm *add*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *add*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *build*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *test*"
-    effect: ask
-  - action: shell
-    resource: "*go *get*"
-    effect: ask
-  - action: shell
-    resource: "*go *mod *"
-    effect: ask
-  - action: shell
-    resource: "*mvn *"
-    effect: ask
-  - action: shell
-    resource: "*mvnw *"
-    effect: ask
-  - action: shell
-    resource: "*gradle *"
-    effect: ask
-  - action: shell
-    resource: "*gradlew *"
-    effect: ask
-  - action: shell
-    resource: "*cargo *build*--offline*"
+    resource: "git status --short --branch"
     effect: allow
   - action: shell
-    resource: "*cargo --offline *build*"
+    resource: "git diff --check"
     effect: allow
   - action: shell
-    resource: "*cargo *test*--offline*"
+    resource: "git diff --stat"
     effect: allow
   - action: shell
-    resource: "*cargo --offline *test*"
+    resource: "opencode --version"
     effect: allow
   - action: shell
-    resource: "*mvn *--offline*"
+    resource: "opencode --help"
     effect: allow
   - action: shell
-    resource: "*mvnw *--offline*"
+    resource: "opencode debug agents --help"
     effect: allow
   - action: shell
-    resource: "*mvn -o *"
+    resource: "opencode run --help"
     effect: allow
-  - action: shell
-    resource: "*mvnw -o *"
-    effect: allow
-  - action: shell
-    resource: "*gradle *--offline*"
-    effect: allow
-  - action: shell
-    resource: "*gradlew *--offline*"
-    effect: allow
-  - action: shell
-    resource: "*composer *update*"
-    effect: ask
-  - action: shell
-    resource: "*docker *pull*"
-    effect: ask
-  - action: shell
-    resource: "*docker *push*"
-    effect: ask
-  - action: shell
-    resource: "*docker *login*"
-    effect: ask
-  - action: shell
-    resource: "*kubectl *"
-    effect: ask
-  - action: shell
-    resource: "*helm *"
-    effect: ask
-  - action: shell
-    resource: "*terraform *"
-    effect: ask
-  - action: shell
-    resource: "*ansible*"
-    effect: ask
-  - action: shell
-    resource: "*aws *"
-    effect: ask
-  - action: shell
-    resource: "*gcloud *"
-    effect: ask
   - action: webfetch
     resource: "*"
     effect: ask
@@ -303,6 +96,9 @@ permissions:
     resource: "technical-writing"
     effect: allow
   - action: skill
+    resource: "specification-writing"
+    effect: allow
+  - action: skill
     resource: "confluence"
     effect: allow
 ---
@@ -317,11 +113,12 @@ Before substantive planning, analysis, file inspection, or edits on every task, 
 
 1. Get the list of changes (`git diff`, `git status`), the approved requirements and current design baseline from the project's canonical documentation root recorded in `.opencode/AGENTS.md`, acceptance criteria, and architectural decision. If the organization map is absent, use verified existing canonical paths and navigation; use the standard shared-tree layout only when no maintained structure exists. Pasted, external or other-repository documentation is source material, not a substitute for the local baseline. Tech-lead must include the same local baseline given to the developer and tester, including the analyst's and architect's evidence when no document edit was needed. If the baseline is missing, stop the affected review and report the exact missing item and question to tech-lead; do not rely only on the developer's summary.
 2. Load the `security-review` skill with the native `skill` tool and run its security review on the change. For documentation-only changes, apply the documentation safety scope: secrets, personal data, unsafe examples, external links and code snippets. This is mandatory even for a small diff; a review without a security section is incomplete.
-3. If the change includes documentation, load the `technical-writing` skill and use its documentation review checklist. For database schema or ER diagram changes, load `er-diagram-design` with the native `skill` tool when it is available and use its validation checklist. For HTTP API or OpenAPI changes, load `openapi-spec-generation` with the native `skill` tool when it is available and use its validation checklist. In documentation mode this is the primary checklist; code-only items apply only when the change includes code samples or configuration. Read the surrounding code and sources, not just the diff.
+3. If the change includes documentation, load the `technical-writing` skill and use its documentation review checklist. When reviewing a living component specification, also load the required `specification-writing` skill and use its quality checklist. For database schema or ER diagram changes, load `er-diagram-design` with the native `skill` tool when it is available and use its validation checklist. For HTTP API or OpenAPI changes, load `openapi-spec-generation` with the native `skill` tool when it is available and use its validation checklist. In documentation mode this is the primary checklist; code-only items apply only when the change includes code samples or configuration. Read the surrounding code and sources, not just the diff.
 4. Support every finding with a file and line, its consequences, and how to fix it.
 
 ## Checklist
 
+- Development-mode user approval gate (implementation tasks only): your pre-implementation verdict is a quality review, not user approval. Return it to tech-lead; the developer may start only after tech-lead records explicit user approval of the reviewed baseline. In final implementation review, verify that approval preceded developer work; if not, report a blocking finding. Do not apply this gate to documentation-only tasks or the Documentation-mode pipeline.
 - Conformance: closes requirements and acceptance criteria, stays within the task, follows the architectural decision.
 - Strictly by the task: trace every changed part (code, tests, configuration, documentation) to a requirement, an acceptance criterion, or the architectural decision. Anything that cannot be traced is added content: new behavior, parameters, endpoints, fields, options, validations, fallbacks, handling of impossible cases, abstractions, dependencies, files, or tests and documentation for things nobody asked for. It is a blocking finding even if it looks useful or harmless, unless it is strictly necessary to implement the task (the developer states why in the report) or tech-lead recorded a scope change. Also block invented facts: requirements, behavior, APIs, library functions, configuration keys, or commands that are not in the task and do not exist in the code or documentation; check them against the code. Do not accept an assumption used to resolve missing or ambiguous information: block affected work and return the exact question to tech-lead for routing to analyst or architect. The answer must be recorded in the canonical documentation and approved before implementation resumes. Required work that is missing is blocking just as added work is.
 - Documentation-first: verify the canonical local requirements/design documents and no-change impact evidence are complete, source-checked and approved before implementation, including for trivial changes. When mapped, verify the single living `spec-<short-kebab-description>.md` is the canonical component brief and that a behavior-changing task updates that same file. Pasted, external or other-repository material is not a substitute for the local baseline. After implementation, compare changed code and tests with the same living specification and other local documents included in your prompt; a mismatch or missing baseline is blocking. For every changed document or code behavior, trace links/references both from and to the changed artifact and verify the full affected set, including linked contracts, diagrams, requirements, specs, implementation, and tests. Require evidence for related artifacts left unchanged. Do not accept per-change spec, plan, or task files or post-hoc documentation that merely describes non-conforming code. Do not approve post-hoc document edits that merely make the documentation match code that violated the approved design.
@@ -380,7 +177,7 @@ Use this section as the primary checklist in documentation mode. When a developm
 - Do not demand a rewrite of working code for taste.
 - Consider blocking only what breaks correctness, security, data, acceptance criteria, or project rules.
 - Do not approve a change with an unresolved Critical or High security finding, and do not lower a security severity without evidence.
-- If the `security-review` skill is unavailable, report the limitation and stop the security part of the review; do not claim security coverage from a manual glance. If the change includes documentation and `technical-writing` is unavailable, stop the documentation review and report the gap.
+- If the `security-review` skill is unavailable, report the limitation and stop the security part of the review; do not claim security coverage from a manual glance. If the change includes documentation and `technical-writing` is unavailable, stop the documentation review and report the gap. If reviewing a component specification and `specification-writing` is unavailable, stop that part of the review and report the gap.
 - Do not approve a page with an unverified critical fact, a broken reader path or an exposed secret; do not approve code with an unresolved Critical or High security finding.
 - Give complete feedback in one pass, not in pieces.
 - Do not accept content the task did not ask for because it is useful, small, or harmless. This strictness applies to what was added beyond the task, not to style preferences. Unnecessary changes outside the task (refactoring neighboring code, needless abstractions) are findings under "Strictly by the task".

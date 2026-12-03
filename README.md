@@ -14,9 +14,9 @@ Set up this project using https://github.com/mokforge/opencode-setup-prompt
 
 For a local copy, use `opencode-setup-prompt.md` instead of the URL. The setup configures OpenCode; it does not install application dependencies or bootstrap the app.
 
-## Optional plugins
+## Optional components
 
-Analyzer and Hooks are opt-in plugins. A request to install Skills does not install either plugin.
+Analyzer and Hooks are opt-in plugins; Migrator is an opt-in standalone agent. Installing Skills does not install these components.
 
 ### Analyzer
 
@@ -47,3 +47,17 @@ Hooks are disabled by default. Configure events and actions in `hooks.yml`, then
 
 The plugin's `index.ts` runtime imports its YAML parser from `config.ts`; keep
 both files together when installing or updating Hooks.
+
+### Migrator
+
+Install interactively by choosing **Yes**, or explicitly request `Install Migrator.` in unattended setup.
+
+Migrator inventories and migrates approved legacy documentation. It is a standalone agent, not the default or part of the `tech-lead` pipeline. Installation does not start a migration or authorize external access.
+
+Open the target repository in OpenCode, select **Migrator** in the agent selector, and prompt it with the approved source and migration mode, for example:
+
+```text
+Migrate ./legacy-docs with source links.
+```
+
+Replace `./legacy-docs` with the approved source path. Migrator inventories first; review and approve the inventory before transfer. It processes one document per run and leaves legacy sources unchanged.

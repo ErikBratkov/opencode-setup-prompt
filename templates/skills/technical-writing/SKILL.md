@@ -9,7 +9,7 @@ metadata:
 
 # Technical writing and docs-as-code
 
-Use this skill for documentation work: README and onboarding pages, tutorials, how-to guides, reference, explanation, requirements, ADRs, architecture descriptions, API documentation, diagrams, navigation, review, and docs maintenance. The documentation source lives in the repository and is reviewed like code.
+Use this skill for documentation work: README and onboarding pages, tutorials, how-to guides, reference, explanation, requirements, ADRs, architecture descriptions, API documentation, diagrams, navigation, review, and docs maintenance. The documentation source lives in the repository and is reviewed like code. For a living component specification, also load the required `specification-writing` skill; it owns that document's outline and authoring workflow, while this skill supplies general docs-as-code style, source, and link guidance.
 
 Read next to this file with the file-reading tool. Read `docs-as-code.md` and `information-architecture.md` first, then the files for the task:
 
@@ -24,7 +24,7 @@ Read next to this file with the file-reading tool. Read `docs-as-code.md` and `i
 
 1. Establish the reader, purpose, page type and source of truth before writing. Do not invent behavior, commands, API fields, versions or architecture.
 2. Read the existing documentation and the code, specifications, contracts or diagrams it describes. Verify names, paths, commands, examples and links against the source.
-3. Choose one Diátaxis type per page: tutorial, how-to, reference or explanation. Do not mix all four in one page.
+3. Choose one Diátaxis type per page: tutorial, how-to, reference or explanation. Do not mix all four in one page. A living component specification follows the specialized `specification-writing` skill instead of being forced into a single Diátaxis type.
 4. Outline the page and its links first, then write. Put the result in the project's documentation path; do not create a parallel document hierarchy.
 5. Check commands and code examples by running them where possible, or mark them as unverified with the reason.
 6. Run the project's docs checks: build, link check, Markdown lint and style rules. Report what was and was not run.

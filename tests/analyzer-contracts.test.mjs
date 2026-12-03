@@ -50,7 +50,7 @@ test("setup prompt and README keep Analyzer complete, opt-in, and paired", async
   assert.match(normalizedPrompt, /Neither optional agent is `default_agent`/i)
   assert.match(normalizedPrompt, /Do not add a `plugins` entry to `opencode\.json\(c\)`/i)
   assert.match(normalizedPrompt, /No agent commits or pushes unless the current user request explicitly authorizes it/i)
-  assert.match(normalizedPrompt, /the tech-lead's `git commit` permission is `ask`/i)
+  assert.match(normalizedPrompt, /The shell ask baseline gates `git push` and `git commit`/i)
   assert.match(normalizedPrompt, /auto-discovers local plugin directories with `index\.ts`/)
   assert.match(normalizedPrompt, /opencode debug agents --help.*opencode run --help.*opencode debug agents.*lists `analyzer`/i)
   assert.match(normalizedPrompt, /opencode run --log-level warn --standalone --archived --agent analyzer --model invalid\/none/)
@@ -88,7 +88,8 @@ test("setup prompt and README keep Analyzer complete, opt-in, and paired", async
   assert.match(normalizedPrompt, /can run directly without `tech-lead`/)
   assert.match(techLead, /Never create a commit or ask a subagent to commit unless the current user request explicitly authorizes it/)
   assert.match(techLead, /Analyzer may be invoked as a subagent only when the current user explicitly asks for statistical analysis through you/)
-  assert.match(techLead, /resource: "\*git \*commit\*"\s+effect: ask/)
+  assert.match(techLead, /action: shell\s+resource: "\*"\s+effect: ask/)
+  assert.doesNotMatch(techLead, /action: shell\s+resource: "\*"\s+effect: allow/)
   assert.doesNotMatch(techLead, /resource: "analyzer"/)
   assert.match(plugin, /new URL\("\.\/data\.sqlite", import\.meta\.url\)/)
   assert.match(plugin, /tool-name coverage/i)
@@ -239,19 +240,25 @@ test("development pipeline approves and hands off documentation before implement
   const analystStep = pipeline.indexOf("**analyst**")
   const architectStep = pipeline.indexOf("**architect**")
   const baselineApproval = pipeline.indexOf("Approve the design baseline before implementation")
+  const userApproval = pipeline.indexOf("obtain and record explicit user approval before assigning the developer")
   const implementationLoop = pipeline.indexOf("For each task:")
   const developerStep = pipeline.indexOf("**developer**")
   const testerStep = pipeline.indexOf("**tester**")
   const reviewerStep = pipeline.lastIndexOf("**reviewer**")
   assert.ok(analystStep < architectStep)
   assert.ok(architectStep < baselineApproval)
-  assert.ok(baselineApproval < implementationLoop)
+  assert.ok(baselineApproval < userApproval)
+  assert.ok(userApproval < implementationLoop)
   assert.ok(implementationLoop < developerStep)
   assert.ok(developerStep < testerStep)
   assert.ok(testerStep < reviewerStep)
   assert.match(techLead, /including trivial and one-line changes/i)
   assert.match(pipeline, /Never skip the analyst's impact assessment/i)
   assert.match(pipeline, /Never skip the architect's impact assessment/i)
+  assert.match(pipeline, /reviewer approves the baseline in step 3.*explicit user approval before assigning the developer/i)
+  assert.match(pipeline, /For an unchanged baseline, show the current documents and no-change evidence/i)
+  assert.match(pipeline, /Do not treat reviewer approval as user approval/i)
+  assert.match(pipeline, /single-select question with `Approve baseline and continue` and `Request changes or stop` options/i)
   assert.match(pipeline, /same approved local baseline as the developer and tester/i)
   assert.match(pipeline, /Do not assign implementation until the baseline is accepted/i)
   assert.match(pipeline, /assignment prompt must include the approved living component specification when mapped, local requirements, acceptance criteria, current relevant documentation/i)
@@ -297,6 +304,8 @@ test("development pipeline approves and hands off documentation before implement
     developer,
     /approved design baseline in the assignment prompt from the canonical documentation root and follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded/i,
   )
+  assert.match(developer, /explicit user approval.*after reviewer approval/i)
+  assert.match(developer, /If the approval record is missing, do not implement/i)
   assert.match(developer, /canonical documentation root and follow the organization\/scope map in `\.opencode\/AGENTS\.md` when one is recorded/i)
   assert.match(developer, /current reviewer-approved OpenAPI contract/i)
   assert.match(developer, /implement strictly according to the approved OpenAPI contract/i)
@@ -305,7 +314,15 @@ test("development pipeline approves and hands off documentation before implement
   assert.match(developer, /Do not create, edit, move or delete project documentation/i)
   assert.match(
     developerPermissions,
-    /action:\s*edit\s+resource:\s*"\.opencode\/docs\/\*\*"\s+effect:\s*deny/,
+    /action:\s*edit\s+resource:\s*"\*"\s+effect:\s*deny/,
+  )
+  assert.doesNotMatch(
+    developerPermissions,
+    /action:\s*edit\s+resource:\s*"\*"\s+effect:\s*allow/,
+  )
+  assert.doesNotMatch(
+    developerPermissions,
+    /action:\s*edit\s+resource:\s*"[^\n]+"\s+effect:\s*allow/,
   )
   assert.match(tester, /You are read-only/i)
   assert.match(tester, /Do not add, rewrite, repair or delete tests/i)
@@ -316,6 +333,8 @@ test("development pipeline approves and hands off documentation before implement
     /action:\s*edit\s+resource:\s*"[^\n]+"\s+effect:\s*allow/,
   )
   assert.match(reviewer, /never edit or fix files/i)
+  assert.match(reviewer, /Development-mode user approval gate.*pre-implementation verdict is a quality review, not user approval/i)
+  assert.match(reviewer, /verify that approval preceded developer work/i)
   assert.match(reviewer, /review the tester's test-run evidence/i)
   assert.doesNotMatch(
     reviewerPermissions,
@@ -325,6 +344,8 @@ test("development pipeline approves and hands off documentation before implement
   assert.match(analyst, /Do not guess, invent an answer or continue affected requirements work on an assumption/i)
   assert.match(architect, /Own the technical solution and its documentation/i)
   assert.match(tester, /same approved living specification and baseline the developer received/i)
+  assert.match(tester, /explicit user approval.*before developer work/i)
+  assert.match(tester, /testing evidence does not retroactively authorize implementation/i)
   assert.match(tester, /canonical documentation root in `\.opencode\/AGENTS\.md`, and follow its organization\/scope map when recorded/i)
   assert.match(tester, /approved baseline as the source of expected behavior/i)
   assert.match(tester, /do not infer expected behavior from current code/i)
@@ -362,6 +383,9 @@ test("development pipeline approves and hands off documentation before implement
   assert.match(normalizedSetupPrompt, /documentation is maintained in both usage modes/i)
   assert.match(normalizedSetupPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
   assert.match(normalizedSetupPrompt, /For every development task.*applicable API\/event contracts must be recorded.*before implementation/i)
+  assert.match(normalizedSetupPrompt, /Development-mode approval gate.*explicit approval before assigning the developer/i)
+  assert.match(normalizedSetupPrompt, /reviewer approval alone is not user approval/i)
+  assert.match(normalizedSetupPrompt, /In Documentation mode, omit the development-mode approval-gate rule/i)
   assert.match(normalizedSetupPrompt, /If a consequential technical choice required by the task is not specified.*native question dialog/i)
   assert.match(normalizedSetupPrompt, /canonical local documentation/i)
   assert.match(normalizedSetupPrompt, /external, pasted or other-repository documents are source material only/i)

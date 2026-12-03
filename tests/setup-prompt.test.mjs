@@ -15,11 +15,131 @@ test("optional catalog skill selection supports multiple choices", () => {
   assert.match(prompt, /never replace it with a numbered chat list/i)
 })
 
-test("unknown skill relevance exposes the full optional catalog for selection", () => {
-  assert.match(prompt, /mark its fit as unknown, not not applicable/i)
+test("setup source permissions are checked before target writes", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  const opening = prompt.slice(0, prompt.indexOf("## Setup source and automation"))
+  assert.match(
+    opening,
+    /Do not create or modify any target-project file or directory until setup-source preflight passes/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Before any target-project write, verify that the resolved setup prompt and every selected\/required source template needed for this run can be read under the current native permissions/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /request exactly the read-only source scope through OpenCode's native permission flow/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /In unattended mode, if that permission cannot be obtained, stop before creating or modifying target files/i,
+  )
+})
+
+test("shell commands ask by default except the exact local validation allowlist", async () => {
+  const roles = [
+    "tech-lead",
+    "analyst",
+    "architect",
+    "developer",
+    "reviewer",
+    "tester",
+  ]
+  const safeLocalCommands = [
+    "git status --short --branch",
+    "git diff --check",
+    "git diff --stat",
+    "opencode --version",
+    "opencode --help",
+    "opencode debug agents --help",
+    "opencode run --help",
+  ]
+  for (const role of roles) {
+    const agent = await readFile(
+      new URL(`../templates/agents/${role}.md`, import.meta.url),
+      "utf8",
+    )
+    const frontmatter = agent.match(/^---\n([\s\S]*?)\n---/m)?.[1]
+    assert.ok(frontmatter, `${role} has frontmatter`)
+    const shellRules = [
+      ...frontmatter.matchAll(
+        /^  - action: shell\n    resource: ([^\n]+)\n    effect: (allow|ask|deny)$/gm,
+      ),
+    ].map(([, resource, effect]) => ({ resource, effect }))
+    assert.ok(
+      shellRules.some(
+        ({ resource, effect }) => resource === '"*"' && effect === "ask",
+      ),
+      `${role} asks for shell by default`,
+    )
+    assert.equal(
+      shellRules.filter(({ effect }) => effect === "ask").length,
+      1,
+      `${role} has no redundant shell ask rules`,
+    )
+    assert.deepEqual(
+      shellRules
+        .filter(({ effect }) => effect === "allow")
+        .map(({ resource }) => resource),
+      safeLocalCommands.map((command) => `"${command}"`),
+      `${role} has only the exact read-only validation allowlist`,
+    )
+  }
+
+  const configBlock = prompt.match(
+    /"permissions": \[\n([\s\S]*?)\n\s*\]\n\s*```/,
+  )?.[1]
+  assert.ok(configBlock, "Step 4 has a permissions example")
+  assert.match(
+    configBlock,
+    /\{ "action": "shell", "resource": "\*", "effect": "ask" \}/,
+  )
+  assert.deepEqual(
+    [...configBlock.matchAll(/"action": "shell", "resource": "([^"]+)", "effect": "allow"/g)]
+      .map(([, resource]) => resource),
+    safeLocalCommands,
+    "Step 4 only globally allows the exact read-only validation commands",
+  )
+  assert.doesNotMatch(configBlock, /"action": "(?:webfetch|websearch|browser|external_directory|\\*_\*)",[^}]*"effect": "allow"/)
+  assert.match(prompt, /exact, evidence-verified local command/i)
+  assert.match(prompt, /no glob wildcards, chaining, pipes, redirections/i)
+})
+
+test("developer edit permissions are deny-by-default and project-scoped", async () => {
+  const developer = await readFile(
+    new URL("../templates/agents/developer.md", import.meta.url),
+    "utf8",
+  )
+  const frontmatter = developer.match(/^---\n([\s\S]*?)\n---/m)?.[1]
+  assert.ok(frontmatter, "developer has frontmatter")
+  const editRules = [
+    ...frontmatter.matchAll(
+      /^  - action: edit\n    resource: ([^\n]+)\n    effect: (allow|deny)$/gm,
+    ),
+  ].map(([, resource, effect]) => ({ resource, effect }))
+  assert.deepEqual(editRules, [{ resource: '"*"', effect: "deny" }])
+
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(normalizedPrompt, /Developer starts with `edit: "\*"` denied/i)
+  assert.match(
+    normalizedPrompt,
+    /Add allows only for verified application-source directories, test directories, and individually identified manifests\/config files/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not add a broad `edit: "\*"` allow, or allow `\.opencode\/\*\*`, any `AGENTS\.md`, README, or documentation paths/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If source\/test roots cannot be mapped in unattended mode, verify there is no developer edit allow/i,
+  )
+})
+
+test("unknown non-documentation skill relevance exposes the optional catalog for selection", () => {
+  assert.match(prompt, /mark the fit as unknown, not not applicable/i)
   assert.match(
     prompt,
-    /when no optional skill can be confidently recommended.*offer every optional catalog skill as a multi-select choice/i,
+    /when no optional non-documentation Skill can be confidently recommended.*offer every optional non-documentation catalog Skill as a multi-select choice/i,
   )
 })
 
@@ -79,6 +199,82 @@ test("language selection locks all follow-up dialogue to the chosen language", (
   )
 })
 
+test("language pass continues until authorized prose is complete", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /If authorized prose remains untranslated, correct it with file-by-file edits and repeat this check before Step 7; continue until all safely translatable authorized prose passes/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Report setup incomplete only for remaining text blocked by a genuine permission, tool, or safety limitation/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not stop after finding in-scope translation work that can still be completed/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Build a complete file-by-file inventory.*every prose-bearing supporting file and example for each new\/replaced catalog Skill/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Newly installed\/replaced catalog files are not exempt because their English source is canonical/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /The setup prompt and original files under the setup repository's `templates\/` remain in English and unchanged.*Their installed copies in the target project's `\.opencode\/` are generated project files: translate all authorized human-readable prose/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Process the inventory in bounded batches: translate each generated agent file top to bottom, then each new\/replaced Skill directory one prose-bearing file at a time/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /process each authorized new\/replaced catalog Skill directory separately: copy one Skill directory, apply its marked adaptation, then translate and verify every prose-bearing target file in that Skill before copying or reading the next Skill/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not use a multi-ID copy loop, concatenate multiple Skills into one `cat`\/read dump, or postpone all translations to Step 6a/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not use a multi-ID copy loop, concatenate multiple Skills into one `cat`\/read dump, or postpone all translations to Step 6a/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Preserve every original heading, paragraph, bullet, table row, example, checklist item, and report field in the same order; translation must not summarize, shorten, merge, or omit role guidance/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not begin Step 7, review, or final reporting while an authorized file remains incomplete/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /The setup coordinator \(`tech-lead`\) owns this setup-language work.*The user's language selection authorizes translation of generated template-derived files and new\/replaced catalog Skill copies/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /If a review reports an authorized translation gap, `tech-lead` returns to this pass and completes the translation; the reviewer remains read-only/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /a translated heading, description, or adaptation block does not prove that the rest of the file is translated/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Every authorized heading, paragraph, bullet, caption, and other human-readable prose must be in the selected language/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Append it after every existing template section.*do not insert it earlier or move existing sections below it/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /each core agent's final section and final heading are `## Project rules`/,
+  )
+})
+
 test("interactive agent questions use OpenCode's selectable dialog", async () => {
   const normalizedPrompt = prompt.replace(/\s+/g, " ")
   const techLead = await readFile(
@@ -124,7 +320,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /When the documentation set is empty, materialize the user's selected shared-tree or component-partitioned template in either usage mode.*`diagrams\/er\/`.*`contracts\/`/i,
+    /When the documentation set is empty, copy only the user's selected shared-tree or component-partitioned directory skeleton and `\.gitkeep` markers.*`diagrams\/er\/`.*`contracts\/`/i,
   )
   assert.match(
     normalizedPrompt,
@@ -132,11 +328,23 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
+    /Use native filesystem tools to create directories and `.gitkeep`; do not use shell `mkdir` or `touch` for setup artifacts/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Use native file tools \(`glob`, `read`, and `write`\/`patch`\) to enumerate the complete source directory and reproduce each file at the same relative path/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not use shell commands such as `mkdir`, `cp`, `rsync`, or `tar` to install Skill files or create `.gitkeep` markers/i,
+  )
+  assert.match(
+    normalizedPrompt,
     /planned application or docs-site scaffold does not defer these documentation folders/i,
   )
   assert.match(
     normalizedPrompt,
-    /If the catalog lacks `security-review` or `technical-writing`.*still create the mandatory `\.opencode\/AGENTS\.md` and selected documentation skeleton/i,
+    /If the catalog lacks `security-review`, `technical-writing`, or `specification-writing`.*still create the mandatory `\.opencode\/AGENTS\.md` and selected documentation skeleton/i,
   )
   assert.match(
     normalizedPrompt,
@@ -148,7 +356,83 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`contracts` for API\/event contracts/i)
   assert.match(normalizedPrompt, /`diagrams\/er`/)
-  assert.match(normalizedPrompt, /When a new structure is selected in either usage mode, copy the selected template/i)
+  assert.match(normalizedPrompt, /When a new structure is selected in either usage mode, copy only its directory skeleton and `\.gitkeep` markers/i)
+})
+
+test("setup verification is separate from project task gates and avoids global config", () => {
+  const normalizedPrompt = prompt.replace(/\s+/g, " ")
+  assert.match(
+    normalizedPrompt,
+    /Setup itself is governed by this prompt and this checklist; it is not an application development task/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not apply the generated development pipeline or require application requirements.*to accept the setup/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not run `opencode debug config` or another command that displays merged\/global configuration/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /report it as unverified; do not widen access or inspect global configuration/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Development-mode approval gate.*explicit approval before assigning the developer/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Core agents may retain only the generic placeholders intentionally present in their source templates.*`<documentation root>`, `<component>`/,
+  )
+  assert.match(
+    normalizedPrompt,
+    /Do not remove them or insert project-specific values into core bodies/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /13b\. Verify the development-mode approval gate.*reviewer approval.*explicit user approval/i,
+  )
+  assert.match(
+    normalizedPrompt,
+    /20a\. Verify that a development task cannot start implementation until tech-lead has recorded the user's explicit approval/i,
+  )
+})
+
+test("Step 8 placeholder allowlist covers universal core-agent templates", async () => {
+  const roles = [
+    "tech-lead",
+    "analyst",
+    "architect",
+    "developer",
+    "reviewer",
+    "tester",
+  ]
+  const present = new Set()
+  for (const role of roles) {
+    const agent = await readFile(
+      new URL(`../templates/agents/${role}.md`, import.meta.url),
+      "utf8",
+    )
+    for (const [, placeholder] of agent.matchAll(/<([^>]+)>/g)) {
+      present.add(`<${placeholder}>`)
+    }
+  }
+  const allowed = new Set([
+    "<documentation root>",
+    "<component>",
+    "<topic>",
+    "<short-kebab-topic>",
+    "<short-kebab-description>",
+    "<system-name>",
+    "<container-name>",
+    "<id>",
+    "<file>",
+    "<n>",
+  ])
+  for (const placeholder of present) {
+    assert.ok(allowed.has(placeholder), `unlisted source placeholder ${placeholder}`)
+  }
 })
 
 test("database schema changes follow an ER-first migration workflow", async () => {
@@ -178,7 +462,7 @@ test("database schema changes follow an ER-first migration workflow", async () =
     "utf8",
   )
   assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`diagrams\/er`/i)
-  assert.match(normalizedPrompt, /identify `er-diagram-design` as recommended when present/i)
+  assert.match(normalizedPrompt, /Documentation-related Skills are classified dynamically from the full catalog.*diagrams or API\/event contracts/i)
   assert.match(architect, /update the ER diagram first as the approved target schema.*reviewer approval before migration implementation/i)
   assert.match(architect, /default is `<documentation root>\/diagrams\/er\/`/i)
   assert.match(developer, /first confirm the ER target diagram is reviewer-approved, then write the migration directly from that model/i)
@@ -243,36 +527,43 @@ test("docs-as-code organization is selected before its documentation root and ma
           ),
       ),
     )
-  const [sharedTree, partitioned, componentReadme, componentScope] = await Promise.all([
+  const [specSkill, specWorkflow, specOutline, specChecklist] = await Promise.all([
+    readFile(
+      new URL("../templates/skills/specification-writing/SKILL.md", import.meta.url),
+      "utf8",
+    ),
+    readFile(
+      new URL("../templates/skills/specification-writing/workflow.md", import.meta.url),
+      "utf8",
+    ),
     readFile(
       new URL(
-        "../templates/documentation/shared-tree/README.md",
+        "../templates/skills/specification-writing/specification-outline.md",
         import.meta.url,
       ),
       "utf8",
     ),
     readFile(
       new URL(
-        "../templates/documentation/partitioned/README.md",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-    readFile(
-      new URL(
-        "../templates/documentation/partitioned/components/README.md",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-    readFile(
-      new URL(
-        "../templates/documentation/partitioned/components/_scope-template/README.md",
+        "../templates/skills/specification-writing/quality-checklist.md",
         import.meta.url,
       ),
       "utf8",
     ),
   ])
+  async function listFiles(directory) {
+    const entries = await readdir(directory, { withFileTypes: true })
+    const nested = await Promise.all(
+      entries.map((entry) => {
+        const path = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, directory)
+        return entry.isDirectory() ? listFiles(path) : [path.pathname]
+      }),
+    )
+    return nested.flat()
+  }
+  const documentationTemplateFiles = await listFiles(
+    new URL("../templates/documentation/", import.meta.url),
+  )
   assert.ok(existingStructureIndex >= 0)
   assert.ok(organizationIndex > existingStructureIndex)
   assert.ok(rootIndex > organizationIndex)
@@ -281,17 +572,32 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
   assert.match(prompt, /templates\/documentation\/shared-tree\//)
   assert.match(prompt, /templates\/documentation\/partitioned\//)
-  assert.match(prompt, /copy the component collection guide/i)
+  assert.match(prompt, /Use `technical-writing` to create any catalog guides needed/i)
+  assert.match(prompt, /documentation layout templates contain only directories and `\.gitkeep` markers/i)
+  assert.match(prompt, /Do not copy Markdown pages from documentation templates/i)
+  assert.match(
+    prompt,
+    /For every new page in an existing documentation tree, the authoring assignment includes adding its link to the existing canonical index in the same handoff/i,
+  )
+  assert.match(
+    prompt,
+    /The setup coordinator must not call `edit`, `write`, or `patch` on project-documentation paths directly/i,
+  )
+  assert.match(
+    prompt,
+    /If an owner's native edit is denied, keep the index update open and route it back to that owner/i,
+  )
   assert.match(prompt, /when the user chooses the existing documentation structure, do not copy either layout template/i)
-  assert.match(prompt, /Translate copied template prose into the selected documentation language/i)
-  assert.match(sharedTree, /Directory guide/)
-  assert.match(sharedTree, /`contracts\/` — canonical OpenAPI and AsyncAPI contracts/)
-  assert.match(partitioned, /root-level directories for genuinely shared or cross-scope material/i)
-  assert.match(partitioned, /one `components\/` collection/i)
-  assert.match(partitioned, /optional `domains\/` collection supplements this structure.*not an alternative to the component catalog/i)
-  assert.match(componentReadme, /microservice, frontend application, migration repository/i)
-  assert.match(componentScope, /single living specification and development brief/i)
-  assert.match(componentScope, /overall system HLD remains at the shared `architecture\/` root/i)
+  assert.ok(documentationTemplateFiles.length > 0)
+  assert.ok(documentationTemplateFiles.every((path) => path.endsWith("/.gitkeep")))
+  assert.match(specSkill, /exactly one canonical living specification for each verified/i)
+  assert.match(specSkill, /Name each new specification with the `spec-` prefix/i)
+  assert.match(specSkill, /Do not copy an old specification outline from them/i)
+  assert.match(specWorkflow, /analyst-owned sections/i)
+  assert.match(specWorkflow, /architect-owned sections/i)
+  assert.match(specOutline, /## Requirements and acceptance criteria/i)
+  assert.match(specOutline, /## Development brief/i)
+  assert.match(specChecklist, /one canonical living specification/i)
   assert.match(prompt, /Use a single-select question with exactly these organization choices/i)
   assert.match(prompt, /One shared tree by document type \(shared structure\)/i)
   assert.match(prompt, /Partition by components/i)
@@ -316,8 +622,8 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(tester, /follow its organization\/scope map when recorded; otherwise map verified existing canonical paths first/i)
 })
 
-test("living component specifications drive development without per-change files", async () => {
-  const [techLead, analyst, architect, developer, reviewer, tester, sharedSpec, componentSpec, componentReadme] =
+test("living component specifications are authored by their required Skill", async () => {
+  const [techLead, analyst, architect, developer, reviewer, tester, specSkill, specWorkflow, specOutline, specChecklist] =
     await Promise.all([
       "tech-lead",
       "analyst",
@@ -330,32 +636,39 @@ test("living component specifications drive development without per-change files
     ).concat([
       readFile(
         new URL(
-          "../templates/documentation/shared-tree/specifications/specification-template.md",
+          "../templates/skills/specification-writing/SKILL.md",
           import.meta.url,
         ),
         "utf8",
       ),
       readFile(
         new URL(
-          "../templates/documentation/partitioned/components/_scope-template/specification.md",
+          "../templates/skills/specification-writing/workflow.md",
           import.meta.url,
         ),
         "utf8",
       ),
       readFile(
         new URL(
-          "../templates/documentation/partitioned/components/_scope-template/README.md",
+          "../templates/skills/specification-writing/specification-outline.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../templates/skills/specification-writing/quality-checklist.md",
           import.meta.url,
         ),
         "utf8",
       ),
     ]))
 
-  assert.match(prompt, /one living spec `spec-<short-kebab-description>\.md`/)
+  assert.match(prompt, /one living spec named `spec-<short-kebab-description>\.md`/)
   assert.match(prompt, /Do not create per-change spec, plan, or task files/i)
   assert.match(prompt, /Keep the template-provided `\.gitkeep` in every documentation-tree directory/i)
   assert.match(techLead, /each verified, independently maintained component has one canonical living specification.*normative, prompt-like development brief/i)
-  assert.match(techLead, /They update it before implementation; the reviewer approves the updated baseline; the developer then updates code and tests/i)
+  assert.match(techLead, /They update it before implementation; the reviewer approves the updated baseline; tech-lead then obtains explicit user approval; only then does the developer update code and tests/i)
   assert.match(techLead, /Do not create a new feature specification, plan, task file, or `changes\/` archive/i)
   assert.match(techLead, /Whenever a task changes a canonical document or implementation, inspect the owning component specification and follow its links and references/i)
   assert.match(techLead, /account for every relevant linked artifact as either updated or verified unchanged with evidence/i)
@@ -367,14 +680,49 @@ test("living component specifications drive development without per-change files
   assert.match(reviewer, /behavior-changing task updates that same file/i)
   assert.match(reviewer, /trace links\/references both from and to the changed artifact/i)
   assert.match(tester, /same approved living specification and baseline the developer received/i)
-  for (const spec of [sharedSpec, componentSpec]) {
-    assert.match(spec, /## Requirements and acceptance criteria/i)
-    assert.match(spec, /## Development brief/i)
-    assert.match(spec, /update the implementation and tests to conform in the same task/i)
-    assert.match(spec, /C4 and sequence diagrams, ER model, OpenAPI\/AsyncAPI contracts/i)
+  for (const agent of [techLead, analyst, architect, reviewer]) {
+    assert.match(
+      agent,
+      /action: skill\s+resource: "specification-writing"\s+effect: allow/,
+    )
   }
-  assert.match(componentReadme, /service, frontend, or migration repository/i)
-  assert.match(componentReadme, /this component's single living specification and development brief/i)
+  assert.match(prompt, /specification-writing` through the native `skill` tool and author one `spec-<short-kebab-description>\.md`/i)
+  assert.match(prompt, /documentation-related Skills are classified dynamically from the full catalog/i)
+  assert.match(prompt, /These Skills are required and are not offered as optional choices because documentation is maintained in both usage modes/i)
+  assert.match(prompt, /Mark `security-review`, `technical-writing`, `specification-writing`, and all documentation-related catalog Skills as required/i)
+  assert.match(techLead, /load the required `specification-writing` skill/i)
+  assert.match(analyst, /load the required `specification-writing` skill/i)
+  assert.match(architect, /load the required `specification-writing` skill/i)
+  assert.match(reviewer, /load the required `specification-writing` skill/i)
+  assert.match(specSkill, /exactly one canonical living specification for each verified/i)
+  assert.match(specSkill, /Name each new specification with the `spec-` prefix/i)
+  assert.match(specSkill, /Do not copy an old specification outline from them/i)
+  assert.match(specWorkflow, /analyst-owned sections/i)
+  assert.match(specWorkflow, /architect-owned sections/i)
+  assert.match(specOutline, /## Requirements and acceptance criteria/i)
+  assert.match(specOutline, /## Development brief/i)
+  assert.match(specOutline, /update this same specification before implementation/i)
+  assert.match(specChecklist, /one canonical living specification/i)
+  await assert.rejects(
+    readFile(
+      new URL(
+        "../templates/documentation/shared-tree/specifications/specification-template.md",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+    /ENOENT/,
+  )
+  await assert.rejects(
+    readFile(
+      new URL(
+        "../templates/documentation/partitioned/components/_scope-template/specification.md",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+    /ENOENT/,
+  )
   assert.match(techLead, /Whenever a task changes a canonical document or implementation, inspect the owning component specification and follow its links and references to related requirements, acceptance criteria, ADRs, HLD, C4\/sequence\/ER diagrams, API\/event contracts, navigation pages, code, and tests/i)
 
   async function checkDirectoryMarkers(directory) {
@@ -407,7 +755,7 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /For each verified or explicitly approved component, copy `specification-template\.md` as its one `spec-<short-kebab-description>\.md` into `specifications\//i,
+    /load `specification-writing` through the native `skill` tool and author one `spec-<short-kebab-description>\.md`/i,
   )
   assert.match(
     normalizedPrompt,
@@ -415,15 +763,15 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /components collection guide, and the component template only for each verified component/i,
+    /materialize component\/domain skeleton directories only for verified IDs/i,
   )
   assert.match(
     normalizedPrompt,
-    /For each verified component, reuse one existing canonical page.*otherwise create one `spec-<short-kebab-description>\.md` in the component's established owner folder/i,
+    /Use `specification-writing` to review each existing canonical component specification and update it when needed.*if no suitable page exists, create one `spec-<short-kebab-description>\.md` per verified component/i,
   )
   assert.match(
     normalizedPrompt,
-    /When the user chooses the existing documentation structure, do not copy either layout template.*otherwise create one `spec-<short-kebab-description>\.md` per verified component/i,
+    /When the user chooses the existing documentation structure, do not copy either layout template.*Use `specification-writing` to review each existing canonical component specification/i,
   )
   assert.match(
     normalizedPrompt,
@@ -454,7 +802,7 @@ test("API and event contracts are documented before implementation", async () =>
     "utf8",
   )
   assert.match(normalizedPrompt, /Map ER diagram, OpenAPI, and AsyncAPI paths.*those artifacts exist or are planned/i)
-  assert.match(normalizedPrompt, /identify `asyncapi-spec-generation` as recommended when present/i)
+  assert.match(normalizedPrompt, /Documentation-related Skills are classified dynamically from the full catalog.*API\/event contracts/i)
   assert.match(architect, /create or update the mapped AsyncAPI contract before implementation/i)
   assert.match(architect, /load `asyncapi-spec-generation` through the native `skill` tool/i)
   assert.match(techLead, /reviewer approval of the applicable AsyncAPI contract before implementation/i)
@@ -537,6 +885,10 @@ test("update mode reconciles existing template-derived setup files", () => {
 
 test("optional Migrator is primary, staged, source-aware, and fully accountable", async () => {
   const promptText = prompt.replace(/\s+/g, " ")
+  const readme = await readFile(
+    new URL("../README.md", import.meta.url),
+    "utf8",
+  )
   const migrator = await readFile(
     new URL("../templates/agents/migrator.md", import.meta.url),
     "utf8",
@@ -588,6 +940,15 @@ test("optional Migrator is primary, staged, source-aware, and fully accountable"
   assert.match(migrator, /Count/)
   assert.match(migrator, /Why not transferred \/ disposition/)
   assert.match(migrator, /Recommended action/)
+  assert.match(readme, /## Optional components/)
+  assert.match(readme, /Migrator is an opt-in standalone agent/)
+  assert.match(readme, /select \*\*Migrator\*\* in the agent selector/)
+  assert.match(readme, /Migrate \.\/legacy-docs with source links\./)
+  assert.doesNotMatch(readme, /opencode run --agent migrator/)
+  assert.match(readme, /review and approve the inventory before transfer/i)
+  assert.match(readme, /one document per run and leaves legacy sources unchanged/)
+  assert.doesNotMatch(promptText, /opencode run --agent migrator/i)
+  assert.match(promptText, /select Migrator in the agent selector/i)
   assert.match(
     techLead,
     /Migrator is a standalone primary agent and must never be invoked or delegated to by you/i,

@@ -7,15 +7,9 @@ permissions:
     effect: allow
   - action: edit
     resource: "*"
-    effect: allow
-  - action: edit
-    resource: ".opencode/docs/**"
     effect: deny
   - action: shell
     resource: "*"
-    effect: allow
-  - action: shell
-    resource: "*git *push*"
     effect: ask
   - action: shell
     resource: "*git *push*--force*"
@@ -57,233 +51,29 @@ permissions:
     resource: "*git *switch*--discard-changes*"
     effect: deny
   - action: shell
-    resource: "*rm *-r*"
-    effect: ask
-  - action: shell
-    resource: "*rm *-R*"
-    effect: ask
-  - action: shell
-    resource: "*rm *-f*"
-    effect: ask
-  - action: shell
-    resource: "*rm *--recursive*"
-    effect: ask
-  - action: shell
-    resource: "*rm *--force*"
-    effect: ask
-  - action: shell
     resource: "*sudo*"
     effect: deny
   - action: shell
-    resource: "*git *clone*"
-    effect: ask
-  - action: shell
-    resource: "*git *fetch*"
-    effect: ask
-  - action: shell
-    resource: "*git *pull*"
-    effect: ask
-  - action: shell
-    resource: "*git *submodule*"
-    effect: ask
-  - action: shell
-    resource: "*git *ls-remote*"
-    effect: ask
-  - action: shell
-    resource: "*git *remote *update*"
-    effect: ask
-  - action: shell
-    resource: "*curl *"
-    effect: ask
-  - action: shell
-    resource: "*wget *"
-    effect: ask
-  - action: shell
-    resource: "*ssh *"
-    effect: ask
-  - action: shell
-    resource: "*scp *"
-    effect: ask
-  - action: shell
-    resource: "*sftp *"
-    effect: ask
-  - action: shell
-    resource: "*telnet *"
-    effect: ask
-  - action: shell
-    resource: "*ftp *"
-    effect: ask
-  - action: shell
-    resource: "*nc *"
-    effect: ask
-  - action: shell
-    resource: "*netcat *"
-    effect: ask
-  - action: shell
-    resource: "*rsync *"
-    effect: ask
-  - action: shell
-    resource: "*psql *"
-    effect: ask
-  - action: shell
-    resource: "*mysql *"
-    effect: ask
-  - action: shell
-    resource: "*mariadb *"
-    effect: ask
-  - action: shell
-    resource: "*mongosh *"
-    effect: ask
-  - action: shell
-    resource: "*mongo *"
-    effect: ask
-  - action: shell
-    resource: "*redis-cli *"
-    effect: ask
-  - action: shell
-    resource: "*sqlcmd *"
-    effect: ask
-  - action: shell
-    resource: "*sqlplus *"
-    effect: ask
-  - action: shell
-    resource: "*gh *"
-    effect: ask
-  - action: shell
-    resource: "*glab *"
-    effect: ask
-  - action: shell
-    resource: "*rclone *"
-    effect: ask
-  - action: shell
-    resource: "*gsutil *"
-    effect: ask
-  - action: shell
-    resource: "*install*"
-    effect: ask
-  - action: shell
-    resource: "*pip *download*"
-    effect: ask
-  - action: shell
-    resource: "*uv *add*"
-    effect: ask
-  - action: shell
-    resource: "*uv *sync*"
-    effect: ask
-  - action: shell
-    resource: "*uv *lock*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *add*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *update*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *lock*"
-    effect: ask
-  - action: shell
-    resource: "*npm *ci*"
-    effect: ask
-  - action: shell
-    resource: "*npm *publish*"
-    effect: ask
-  - action: shell
-    resource: "*npx *"
-    effect: ask
-  - action: shell
-    resource: "*yarn *add*"
-    effect: ask
-  - action: shell
-    resource: "*pnpm *add*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *add*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *build*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *test*"
-    effect: ask
-  - action: shell
-    resource: "*go *get*"
-    effect: ask
-  - action: shell
-    resource: "*go *mod *"
-    effect: ask
-  - action: shell
-    resource: "*mvn *"
-    effect: ask
-  - action: shell
-    resource: "*mvnw *"
-    effect: ask
-  - action: shell
-    resource: "*gradle *"
-    effect: ask
-  - action: shell
-    resource: "*gradlew *"
-    effect: ask
-  - action: shell
-    resource: "*cargo *build*--offline*"
+    resource: "git status --short --branch"
     effect: allow
   - action: shell
-    resource: "*cargo --offline *build*"
+    resource: "git diff --check"
     effect: allow
   - action: shell
-    resource: "*cargo *test*--offline*"
+    resource: "git diff --stat"
     effect: allow
   - action: shell
-    resource: "*cargo --offline *test*"
+    resource: "opencode --version"
     effect: allow
   - action: shell
-    resource: "*mvn *--offline*"
+    resource: "opencode --help"
     effect: allow
   - action: shell
-    resource: "*mvnw *--offline*"
+    resource: "opencode debug agents --help"
     effect: allow
   - action: shell
-    resource: "*mvn -o *"
+    resource: "opencode run --help"
     effect: allow
-  - action: shell
-    resource: "*mvnw -o *"
-    effect: allow
-  - action: shell
-    resource: "*gradle *--offline*"
-    effect: allow
-  - action: shell
-    resource: "*gradlew *--offline*"
-    effect: allow
-  - action: shell
-    resource: "*composer *update*"
-    effect: ask
-  - action: shell
-    resource: "*docker *pull*"
-    effect: ask
-  - action: shell
-    resource: "*docker *push*"
-    effect: ask
-  - action: shell
-    resource: "*docker *login*"
-    effect: ask
-  - action: shell
-    resource: "*kubectl *"
-    effect: ask
-  - action: shell
-    resource: "*helm *"
-    effect: ask
-  - action: shell
-    resource: "*terraform *"
-    effect: ask
-  - action: shell
-    resource: "*ansible*"
-    effect: ask
-  - action: shell
-    resource: "*aws *"
-    effect: ask
-  - action: shell
-    resource: "*gcloud *"
-    effect: ask
   - action: webfetch
     resource: "*"
     effect: ask
@@ -339,6 +129,7 @@ Before substantive planning, analysis, file inspection, or edits on every task, 
 
 ## Rules
 
+- Before changing files, confirm the handoff records tech-lead's explicit user approval of the baseline after reviewer approval. The task request or reviewer verdict alone is not approval. If the approval record is missing, do not implement; return the blocker to tech-lead.
 - Before the first change, check the current branch and working tree (`git status`). Reuse the branch only if it is clearly dedicated to this task; otherwise create a task branch from the base using the project scheme or `task/<short-kebab-topic>` when none exists. If the project requires a missing issue ID, report the blocker to tech-lead. Preserve unrelated uncommitted changes; pause only when task files overlap or cannot be safely isolated.
 - Fix reviewer and tester findings narrowly and report what was fixed for each item.
 - Do not create, edit, move or delete project documentation, including requirements, acceptance criteria, ADRs, architecture documents, ER diagrams, API/event contracts, diagrams, READMEs, guides, reference pages or documentation configuration. The documentation path is denied by your native `edit` permission; never bypass that boundary through shell. Route documentation changes to the analyst (requirements and product-behavior content) or architect (technical content) through tech-lead.

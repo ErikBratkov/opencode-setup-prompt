@@ -13,9 +13,6 @@ permissions:
     effect: allow
   - action: shell
     resource: "*"
-    effect: allow
-  - action: shell
-    resource: "*git *push*"
     effect: ask
   - action: shell
     resource: "*git *push*--force*"
@@ -57,233 +54,29 @@ permissions:
     resource: "*git *switch*--discard-changes*"
     effect: deny
   - action: shell
-    resource: "*rm *-r*"
-    effect: ask
-  - action: shell
-    resource: "*rm *-R*"
-    effect: ask
-  - action: shell
-    resource: "*rm *-f*"
-    effect: ask
-  - action: shell
-    resource: "*rm *--recursive*"
-    effect: ask
-  - action: shell
-    resource: "*rm *--force*"
-    effect: ask
-  - action: shell
     resource: "*sudo*"
     effect: deny
   - action: shell
-    resource: "*git *clone*"
-    effect: ask
-  - action: shell
-    resource: "*git *fetch*"
-    effect: ask
-  - action: shell
-    resource: "*git *pull*"
-    effect: ask
-  - action: shell
-    resource: "*git *submodule*"
-    effect: ask
-  - action: shell
-    resource: "*git *ls-remote*"
-    effect: ask
-  - action: shell
-    resource: "*git *remote *update*"
-    effect: ask
-  - action: shell
-    resource: "*curl *"
-    effect: ask
-  - action: shell
-    resource: "*wget *"
-    effect: ask
-  - action: shell
-    resource: "*ssh *"
-    effect: ask
-  - action: shell
-    resource: "*scp *"
-    effect: ask
-  - action: shell
-    resource: "*sftp *"
-    effect: ask
-  - action: shell
-    resource: "*telnet *"
-    effect: ask
-  - action: shell
-    resource: "*ftp *"
-    effect: ask
-  - action: shell
-    resource: "*nc *"
-    effect: ask
-  - action: shell
-    resource: "*netcat *"
-    effect: ask
-  - action: shell
-    resource: "*rsync *"
-    effect: ask
-  - action: shell
-    resource: "*psql *"
-    effect: ask
-  - action: shell
-    resource: "*mysql *"
-    effect: ask
-  - action: shell
-    resource: "*mariadb *"
-    effect: ask
-  - action: shell
-    resource: "*mongosh *"
-    effect: ask
-  - action: shell
-    resource: "*mongo *"
-    effect: ask
-  - action: shell
-    resource: "*redis-cli *"
-    effect: ask
-  - action: shell
-    resource: "*sqlcmd *"
-    effect: ask
-  - action: shell
-    resource: "*sqlplus *"
-    effect: ask
-  - action: shell
-    resource: "*gh *"
-    effect: ask
-  - action: shell
-    resource: "*glab *"
-    effect: ask
-  - action: shell
-    resource: "*rclone *"
-    effect: ask
-  - action: shell
-    resource: "*gsutil *"
-    effect: ask
-  - action: shell
-    resource: "*install*"
-    effect: ask
-  - action: shell
-    resource: "*pip *download*"
-    effect: ask
-  - action: shell
-    resource: "*uv *add*"
-    effect: ask
-  - action: shell
-    resource: "*uv *sync*"
-    effect: ask
-  - action: shell
-    resource: "*uv *lock*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *add*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *update*"
-    effect: ask
-  - action: shell
-    resource: "*poetry *lock*"
-    effect: ask
-  - action: shell
-    resource: "*npm *ci*"
-    effect: ask
-  - action: shell
-    resource: "*npm *publish*"
-    effect: ask
-  - action: shell
-    resource: "*npx *"
-    effect: ask
-  - action: shell
-    resource: "*yarn *add*"
-    effect: ask
-  - action: shell
-    resource: "*pnpm *add*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *add*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *build*"
-    effect: ask
-  - action: shell
-    resource: "*cargo *test*"
-    effect: ask
-  - action: shell
-    resource: "*go *get*"
-    effect: ask
-  - action: shell
-    resource: "*go *mod *"
-    effect: ask
-  - action: shell
-    resource: "*mvn *"
-    effect: ask
-  - action: shell
-    resource: "*mvnw *"
-    effect: ask
-  - action: shell
-    resource: "*gradle *"
-    effect: ask
-  - action: shell
-    resource: "*gradlew *"
-    effect: ask
-  - action: shell
-    resource: "*cargo *build*--offline*"
+    resource: "git status --short --branch"
     effect: allow
   - action: shell
-    resource: "*cargo --offline *build*"
+    resource: "git diff --check"
     effect: allow
   - action: shell
-    resource: "*cargo *test*--offline*"
+    resource: "git diff --stat"
     effect: allow
   - action: shell
-    resource: "*cargo --offline *test*"
+    resource: "opencode --version"
     effect: allow
   - action: shell
-    resource: "*mvn *--offline*"
+    resource: "opencode --help"
     effect: allow
   - action: shell
-    resource: "*mvnw *--offline*"
+    resource: "opencode debug agents --help"
     effect: allow
   - action: shell
-    resource: "*mvn -o *"
+    resource: "opencode run --help"
     effect: allow
-  - action: shell
-    resource: "*mvnw -o *"
-    effect: allow
-  - action: shell
-    resource: "*gradle *--offline*"
-    effect: allow
-  - action: shell
-    resource: "*gradlew *--offline*"
-    effect: allow
-  - action: shell
-    resource: "*composer *update*"
-    effect: ask
-  - action: shell
-    resource: "*docker *pull*"
-    effect: ask
-  - action: shell
-    resource: "*docker *push*"
-    effect: ask
-  - action: shell
-    resource: "*docker *login*"
-    effect: ask
-  - action: shell
-    resource: "*kubectl *"
-    effect: ask
-  - action: shell
-    resource: "*helm *"
-    effect: ask
-  - action: shell
-    resource: "*terraform *"
-    effect: ask
-  - action: shell
-    resource: "*ansible*"
-    effect: ask
-  - action: shell
-    resource: "*aws *"
-    effect: ask
-  - action: shell
-    resource: "*gcloud *"
-    effect: ask
   - action: webfetch
     resource: "*"
     effect: ask
@@ -309,6 +102,9 @@ permissions:
     resource: "technical-writing"
     effect: allow
   - action: skill
+    resource: "specification-writing"
+    effect: allow
+  - action: skill
     resource: "confluence"
     effect: allow
 ---
@@ -332,9 +128,11 @@ Before substantive planning, analysis, file inspection, or edits on every task, 
 9. For every task involving persistent data, assess the current mapped ER diagram against requirements, accepted ADRs, schema definitions, and migration history. If the task introduces, changes, or removes entities, fields, keys, constraints, or relationships, update the ER diagram first as the approved target schema and return it for reviewer approval before migration implementation. Use the existing project's diagram notation and document location; the default is `<documentation root>/diagrams/er/`. If the task does not change the model, report why the existing ER diagram remains accurate. If it is missing or stale, create/update it before implementation. Do not claim it represents a live environment unless that environment was safely inspected with explicit authorization; label the scope and migration/schema version it represents.
 10. For diagram work, follow the `Diagram skills` section below and update only the affected views.
 
-Load the `technical-writing` skill with the native `skill` tool before writing or restructuring architecture pages, ADRs or documentation navigation. Follow its page types, source verification, writing style and templates.
+Load the `technical-writing` skill with the native `skill` tool before writing or restructuring architecture pages, ADRs or documentation navigation. Follow its page types, source verification, writing style and templates. Before authoring or updating a living component specification, also load the required `specification-writing` skill and follow its workflow, outline, and quality checklist. If it is unavailable, stop specification work and report the blocker to tech-lead.
 
 When authoring or reviewing an OpenAPI contract, load `openapi-spec-generation` through the native `skill` tool if it is available. When authoring or reviewing an AsyncAPI contract, load `asyncapi-spec-generation` through the native `skill` tool if it is available. Do not install a Skill; if the relevant Skill is unavailable, follow the project's documented contract version and tooling, and report any validation limitation.
+
+After creating/updating or confirming the technical baseline for a development task, return the canonical paths, relevant text, decisions, and impact/no-change evidence to tech-lead. Do not hand off to the developer directly; tech-lead obtains explicit user approval after reviewer approval. If the user requests changes, update the technical documents and return them for review.
 
 ## HLD and LLD
 

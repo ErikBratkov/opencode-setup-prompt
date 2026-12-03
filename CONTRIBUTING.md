@@ -37,6 +37,7 @@ Changes to `opencode-setup-prompt.md`, `templates/agents/*.md`, and `templates/p
 - `templates/agents/*.md` contains the six universal role templates. Development uses all six; documentation (docs-as-code) uses `tech-lead`, `analyst`, `architect` and `reviewer`. Do not add separate documentation copies of the agents; the prompt chooses which agents to create.
 - A template body is shared by every project: do not put project facts into it. Project facts are added by the prompt to `## Project rules` when a project is set up. Source templates stay in English; they are translated in the generated project.
 - Keep one source for each rule: shared rules in the prompt's `.opencode/AGENTS.md` structure, role rules and runtime permissions in agent templates. Step 8 of the prompt is the single setup-verification checklist; do not duplicate it here.
+- `templates/documentation/` is a directory skeleton only: keep its catalog directories and `.gitkeep` markers, not copyable Markdown pages or specification outlines. Setup creates project documentation through the required Skills; component specifications use `specification-writing`.
 - When you add, move, or renumber a step in the prompt, update every reference to it (search for `Step N`) and the matching verification item in Step 8.
 - If a change affects how the repository is used, update `README.md` in a separate commit.
 
