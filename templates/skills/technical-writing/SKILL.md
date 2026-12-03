@@ -9,7 +9,7 @@ metadata:
 
 # Technical writing and docs-as-code
 
-Use this skill for documentation work: README and onboarding pages, tutorials, how-to guides, reference, explanation, requirements, ADRs, architecture descriptions, API documentation, diagrams, navigation, review, and docs maintenance. The documentation source lives in the repository and is reviewed like code. For a living component specification, also load the required `specification-writing` skill; it owns that document's outline and authoring workflow, while this skill supplies general docs-as-code style, source, and link guidance.
+Use this Skill for documentation work: README and onboarding pages, tutorials, how-to guides, reference, explanation, requirements, ADRs, architecture descriptions, API documentation, diagrams, navigation, review, and docs maintenance. The documentation source lives in the repository and is reviewed like code. For a living component specification, also load `specification-writing` when it is installed; it owns that document's outline and authoring workflow, while this Skill supplies general docs-as-code style, source, and link guidance.
 
 Read next to this file with the file-reading tool. Read `docs-as-code.md` and `information-architecture.md` first, then the files for the task:
 

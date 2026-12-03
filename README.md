@@ -27,8 +27,12 @@ Analyzer is a local, read-only telemetry agent. It is separate from the core tea
 Open the target repository in OpenCode, select **Analyzer** in the agent selector, and prompt it to analyze telemetry, for example:
 
 ```text
-Analyze agent behavior for the last 7 days.
+Analyze agent behavior for the last 7 days and recommend evidence-based OpenCode harness improvements.
 ```
+
+After the report, Analyzer can offer to hand selected recommendations to
+**Tech Lead** for planning and implementation. Analyzer itself remains read-only;
+switching agents or applying changes requires your explicit request.
 
 Its database is `.opencode/plugins/analyzer/data.sqlite`. It does not store
 prompts, model responses, source contents, or raw tool inputs and outputs. Tool

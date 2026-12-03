@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: "Security review gate for code, configuration, dependency, migration, and infrastructure changes: SQL injection, access control, secrets, XSS/SSRF, unsafe deserialization, file handling, crypto, and supply-chain risks. Mandatory for the reviewer on every review and for the tech-lead before acceptance."
+description: "Security review guidance for code, configuration, dependency, migration, and infrastructure changes: SQL injection, access control, secrets, XSS/SSRF, unsafe deserialization, file handling, crypto, and supply-chain risks. Use for relevant reviews when this Skill is installed."
 license: MIT
 compatibility: opencode
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # Security review
 
-Use this skill for every code, configuration, dependency, migration, or infrastructure change before it is accepted. It is mandatory for the reviewer on every review and for the tech-lead at the acceptance gate. This is a code-visible review gate, not a penetration test and not a guarantee that the system is secure.
+Use this Skill for every code, configuration, dependency, migration, or infrastructure change before it is accepted when it is installed. This is a code-visible review gate, not a penetration test and not a guarantee that the system is secure.
 
 Read next to this file with the file-reading tool. Read `review-process.md` and `checklist.md` first, then the topic files for the surfaces in the change:
 

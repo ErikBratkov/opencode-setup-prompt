@@ -44,6 +44,8 @@ test("setup prompt and README keep Analyzer complete, opt-in, and paired", async
   assert.match(normalizedPrompt, /Do not run a package manager, create\/change a package manifest or lockfile, or add a dependency for this template/i)
   assert.match(normalizedPrompt, /If the user chooses No.*do not create the plugin, agent/i)
   assert.match(normalizedPrompt, /recommend only OpenCode harness changes/i)
+  assert.match(normalizedPrompt, /After presenting actionable recommendations, it offers to switch to `tech-lead` to plan and implement the changes the user selects/i)
+  assert.match(normalizedPrompt, /it never switches agents or edits files without the user's explicit request/i)
   assert.match(normalizedPrompt, /restore only missing modules in a partial installation/i)
   assert.match(normalizedPrompt, /preserve it and report the skipped change/i)
   assert.match(normalizedPrompt, /Make installation and updates idempotent/i)
@@ -83,6 +85,8 @@ test("setup prompt and README keep Analyzer complete, opt-in, and paired", async
   assert.doesNotMatch(agent, /action: read\s+resource: "\*"\s+effect: allow/)
   assert.doesNotMatch(agent, /action: glob\s+resource: "\*"\s+effect: allow/)
   assert.match(normalizedAgent, /selected directly as the primary agent and run without `tech-lead`/)
+  assert.match(normalizedAgent, /After presenting the complete report.*offer the user the next step: switch to `tech-lead` and ask it to plan and implement the selected recommendations/i)
+  assert.match(normalizedAgent, /Do not switch agents, invoke other agents, edit files, or treat any recommendation as approved without the user's explicit request/i)
   assert.match(readme, /runs without `tech-lead`/)
   assert.match(readme, /no package install or manifest change is needed/i)
   assert.match(normalizedPrompt, /can run directly without `tech-lead`/)
@@ -98,7 +102,9 @@ test("setup prompt and README keep Analyzer complete, opt-in, and paired", async
   assert.match(plugin, /export function createAnalyzerToolDefinitions/)
   assert.doesNotMatch(plugin, /\bfetch\s*\(|\bWebSocket\s*\(/)
   assert.match(readme, /select \*\*Analyzer\*\* in the agent selector/)
-  assert.match(readme, /Analyze agent behavior for the last 7 days\./)
+  assert.match(readme, /Analyze agent behavior for the last 7 days and recommend evidence-based OpenCode harness improvements\./)
+  assert.match(readme, /Analyzer can offer to hand selected recommendations to\s+\*\*Tech Lead\*\* for planning and implementation/i)
+  assert.match(readme, /switching agents or applying changes requires your explicit request/i)
   assert.doesNotMatch(readme, /opencode run --agent analyzer/)
   assert.match(readme, /\.opencode\/plugins\/analyzer\/data\.sqlite/)
   assert.match(readme, /does not become the default agent/)
@@ -118,32 +124,35 @@ test("tech-lead caps parent-supplied context in subagent handoffs", async () => 
 test("shared setup rules require every agent to load and prioritize relevant Skills before work", async () => {
   const prompt = await readFile(new URL("../opencode-setup-prompt.md", import.meta.url), "utf8")
   const normalizedPrompt = prompt.replace(/\s+/g, " ")
-  assert.match(normalizedPrompt, /Mandatory Skill-first workflow \(every agent and subagent, every task\)/)
+  assert.match(normalizedPrompt, /Skill-first workflow \(every agent and subagent, every task\)/)
   assert.match(normalizedPrompt, /before substantive planning, analysis, file inspection, or edits/)
   assert.match(
     normalizedPrompt,
-    /In the initial plan\/status, list every relevant Skill ID and load each with the native `skill` tool before beginning its related work/,
+    /In the initial plan\/status, list every relevant Skill ID.*load each relevant installed Skill before related work/,
   )
-  assert.match(normalizedPrompt, /if none apply, explicitly say so/)
-  assert.match(normalizedPrompt, /Load all Skills relevant to any part of the task/)
-  assert.match(normalizedPrompt, /load by exact ID any relevant Skill explicitly named by the user or task\/role instructions, even if it is not advertised/)
-  assert.match(normalizedPrompt, /Mentioning or recommending a Skill is not using it/)
-  assert.match(normalizedPrompt, /Skill guidance takes precedence over generic agent guidance/)
+  assert.match(normalizedPrompt, /or explicitly state that none apply/)
+  assert.match(normalizedPrompt, /load each relevant installed Skill before related work/)
+  assert.match(normalizedPrompt, /if the user or task names a relevant Skill, check whether it is advertised and installed, then load it before related work/)
+  assert.match(normalizedPrompt, /Merely naming or recommending a Skill is not using it/)
+  assert.match(normalizedPrompt, /selected\/installed Skill for the task's scope is authoritative/)
+  assert.match(normalizedPrompt, /before generic agent guidance/)
   assert.match(normalizedPrompt, /never overrides current user instructions or acceptance criteria/)
-  assert.match(normalizedPrompt, /accepted project decisions or documented project-specific constraints/)
-  assert.match(normalizedPrompt, /role boundaries, permissions or hard-deny policies, or safety rules/)
+  assert.match(normalizedPrompt, /accepted project decisions, project-specific constraints/)
+  assert.match(normalizedPrompt, /role boundaries, permissions\/hard-deny policies, or safety/)
   assert.match(normalizedPrompt, /request native approval and wait/)
-  assert.match(normalizedPrompt, /do not perform dependent work or silently substitute generic guidance/)
-  assert.match(normalizedPrompt, /Never install Skills, widen permissions/)
-  assert.match(normalizedPrompt, /make Skill discovery and use mandatory for every agent and subagent/)
-  assert.match(normalizedPrompt, /tech-lead tells each subagent to inspect\/load applicable Skills in its own fresh context/)
+  assert.match(
+    normalizedPrompt,
+    /If a relevant Skill is not installed, denied, or cannot load, report the exact ID and limitation first; only then use an established project workflow or the agent's built-in instructions/,
+  )
+  assert.match(normalizedPrompt, /Never install Skills or widen permissions/)
+  assert.match(normalizedPrompt, /load each relevant installed Skill before related work/)
   assert.match(
     normalizedPrompt,
     /exclude `<setup root>\/templates\/skills\/` and its descendants from this target-project scan/i,
   )
   assert.match(
     normalizedPrompt,
-    /every generated agent file.*contains the mandatory Skill-first section directly in its own instructions/i,
+    /every generated agent file.*contains the Skill-first workflow directly in its own instructions/i,
   )
 
   const agents = [
@@ -169,23 +178,23 @@ test("shared setup rules require every agent to load and prioritize relevant Ski
     const normalizedSource = source.replace(/\s+/g, " ")
     assert.match(
       normalizedSource,
-      /Before substantive planning, analysis, file inspection, or edits on every task/,
+      /Before substantive work on every task, inspect the Skills advertised by OpenCode/,
       `${agent} checks Skills before work`,
     )
     assert.match(
       normalizedSource,
-      /This rule applies equally to primary, directly selected, and delegated agents; do not skip it for trivial tasks/,
-      `${agent} applies the rule to direct and delegated invocations`,
+      /When a selected\/installed Skill matches the task, load it with the native `skill` tool before related work/,
+      `${agent} loads selected Skills first`,
     )
     assert.match(
       normalizedSource,
-      /Load every relevant Skill with the native `skill` tool before starting related work/,
-      `${agent} must load applicable Skills first`,
-    )
-    assert.match(
-      normalizedSource,
-      /a Skill takes priority over generic agent guidance/,
+      /it takes priority over generic agent guidance in its domain/,
       `${agent} prioritizes relevant Skill guidance`,
+    )
+    assert.match(
+      normalizedSource,
+      /If a matching Skill is missing, denied, or cannot load, report its exact ID and limitation first; only then use established project conventions or this agent's built-in workflow/,
+      `${agent} uses fallback only when a matching Skill is unavailable`,
     )
     assert.match(
       source,
@@ -201,7 +210,7 @@ test("shared setup rules require every agent to load and prioritize relevant Ski
   const normalizedAnalyzer = analyzer.replace(/\s+/g, " ")
   assert.match(
     normalizedAnalyzer,
-    /Before analysis, inspect the Skills currently advertised by OpenCode by ID and description/i,
+    /Before analysis, inspect Skills currently advertised by OpenCode by ID and description/i,
   )
   assert.match(
     normalizedAnalyzer,
@@ -209,10 +218,10 @@ test("shared setup rules require every agent to load and prioritize relevant Ski
   )
   assert.match(
     normalizedAnalyzer,
-    /Load every Skill relevant to the telemetry or harness question with the native `skill` tool before analyzing it/i,
+    /Load any selected or installed Skill relevant to the telemetry\/harness question before analysis/i,
   )
-  assert.match(normalizedAnalyzer, /follow its task-specific workflow and checklist/i)
-  assert.match(normalizedAnalyzer, /load by exact ID any relevant Skill explicitly named by the user or task instructions/i)
+  assert.match(normalizedAnalyzer, /follow its complete workflow/i)
+  assert.match(normalizedAnalyzer, /If a matching Skill is unavailable, report its ID and limitation first.*use established project conventions or this agent's built-in workflow/i)
   assert.match(normalizedAnalyzer, /cannot widen this agent's scope/i)
 
   const techLead = await readFile(

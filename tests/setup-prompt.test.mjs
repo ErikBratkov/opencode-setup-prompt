@@ -8,8 +8,16 @@ const prompt = await readFile(
 )
 
 test("optional catalog skill selection supports multiple choices", () => {
-  assert.match(prompt, /required.*must not be presented as selectable options/i)
+  assert.match(prompt, /Every catalog Skill is optional/i)
+  assert.match(prompt, /offer every catalog Skill and let the user choose any combination, including none/i)
+  assert.match(prompt, /options must contain every catalog Skill ID exactly once; every Skill is optional/i)
   assert.match(prompt, /Set multi-select \(`multiple: true` or its equivalent\)/i)
+  assert.match(prompt, /Put Skills marked recommended by the current mode's policy first and suffix their labels with `\(Recommended\)`/i)
+  assert.match(prompt, /OpenCode 2\.4\.4 question options support `label` and `description` but no preselection field/i)
+  assert.match(prompt, /do not invent a `selected` property or claim that recommended options are already checked/i)
+  assert.match(prompt, /For Documentation mode, recommend all Skills except those primarily for writing, reviewing, or testing code\/code frameworks and external-system integrations not verified as active/i)
+  assert.match(prompt, /dynamically classify future additions by their descriptions and full content/i)
+  assert.match(prompt, /Agents must load and follow a selected\/installed Skill whenever its scope matches their task; it takes priority over generic agent guidance/i)
   assert.match(prompt, /never use a single-choice menu of skill IDs/i)
   assert.match(prompt, /If the dialog cannot offer multi-select, ask repeated single-select questions through the same native dialog/i)
   assert.match(prompt, /never replace it with a numbered chat list/i)
@@ -139,7 +147,15 @@ test("unknown non-documentation skill relevance exposes the optional catalog for
   assert.match(prompt, /mark the fit as unknown, not not applicable/i)
   assert.match(
     prompt,
-    /when no optional non-documentation Skill can be confidently recommended.*offer every optional non-documentation catalog Skill as a multi-select choice/i,
+    /In interactive mode, always offer the complete catalog as a multi-select choice, regardless of fit or recommendation/i,
+  )
+  assert.match(
+    prompt,
+    /In an empty project or with an unconfirmed stack, do not infer a mismatch solely from missing files/i,
+  )
+  assert.match(
+    prompt,
+    /Every catalog Skill is optional.*A missing Skill never makes setup incomplete/i,
   )
 })
 
@@ -344,7 +360,7 @@ test("setup always creates shared rules and documentation skeletons", () => {
   )
   assert.match(
     normalizedPrompt,
-    /If the catalog lacks `security-review`, `technical-writing`, or `specification-writing`.*still create the mandatory `\.opencode\/AGENTS\.md` and selected documentation skeleton/i,
+    /Every catalog Skill is optional.*A missing Skill never makes setup incomplete or prevents role-agent creation/i,
   )
   assert.match(
     normalizedPrompt,
@@ -462,10 +478,10 @@ test("database schema changes follow an ER-first migration workflow", async () =
     "utf8",
   )
   assert.match(normalizedPrompt, /standard documentation directory: `\.opencode\/docs\/`.*`diagrams\/er`/i)
-  assert.match(normalizedPrompt, /Documentation-related Skills are classified dynamically from the full catalog.*diagrams or API\/event contracts/i)
+  assert.match(normalizedPrompt, /For Documentation mode, recommend all Skills except those primarily for writing, reviewing, or testing code\/code frameworks and external-system integrations/i)
   assert.match(architect, /update the ER diagram first as the approved target schema.*reviewer approval before migration implementation/i)
   assert.match(architect, /default is `<documentation root>\/diagrams\/er\/`/i)
-  assert.match(developer, /first confirm the ER target diagram is reviewer-approved, then write the migration directly from that model/i)
+  assert.match(developer, /The reviewer-approved ER target diagram remains the source of truth whether or not the Skill is installed.*derive the migration from it/i)
   assert.match(developer, /load `er-diagram-design` with the native `skill` tool/i)
   assert.match(techLead, /reviewer approval of the updated ER target model before the developer writes a migration/i)
   assert.match(techLead, /The developer derives the migration from this approved diagram/i)
@@ -572,7 +588,7 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(prompt, /treat exported\/legacy docs as read-only sources/i)
   assert.match(prompt, /templates\/documentation\/shared-tree\//)
   assert.match(prompt, /templates\/documentation\/partitioned\//)
-  assert.match(prompt, /Use `technical-writing` to create any catalog guides needed/i)
+  assert.match(prompt, /use `technical-writing` to author necessary catalog guides when selected and installed/i)
   assert.match(prompt, /documentation layout templates contain only directories and `\.gitkeep` markers/i)
   assert.match(prompt, /Do not copy Markdown pages from documentation templates/i)
   assert.match(
@@ -622,7 +638,7 @@ test("docs-as-code organization is selected before its documentation root and ma
   assert.match(tester, /follow its organization\/scope map when recorded; otherwise map verified existing canonical paths first/i)
 })
 
-test("living component specifications are authored by their required Skill", async () => {
+test("living component specifications use the selected Skill when available", async () => {
   const [techLead, analyst, architect, developer, reviewer, tester, specSkill, specWorkflow, specOutline, specChecklist] =
     await Promise.all([
       "tech-lead",
@@ -686,14 +702,12 @@ test("living component specifications are authored by their required Skill", asy
       /action: skill\s+resource: "specification-writing"\s+effect: allow/,
     )
   }
-  assert.match(prompt, /specification-writing` through the native `skill` tool and author one `spec-<short-kebab-description>\.md`/i)
-  assert.match(prompt, /documentation-related Skills are classified dynamically from the full catalog/i)
-  assert.match(prompt, /These Skills are required and are not offered as optional choices because documentation is maintained in both usage modes/i)
-  assert.match(prompt, /Mark `security-review`, `technical-writing`, `specification-writing`, and all documentation-related catalog Skills as required/i)
-  assert.match(techLead, /load the required `specification-writing` skill/i)
-  assert.match(analyst, /load the required `specification-writing` skill/i)
-  assert.match(architect, /load the required `specification-writing` skill/i)
-  assert.match(reviewer, /load the required `specification-writing` skill/i)
+  assert.match(prompt, /use `specification-writing` when selected and installed.*otherwise the analyst\/architect authors one `spec-<short-kebab-description>\.md`/i)
+  assert.match(prompt, /Every catalog Skill is optional; there is no required or auto-installed category/i)
+  assert.match(techLead, /load and follow `specification-writing` if it is installed/i)
+  assert.match(analyst, /When `specification-writing` is installed, load it before authoring or updating a living component specification/i)
+  assert.match(architect, /When `specification-writing` is installed, load it before authoring or updating a living component specification/i)
+  assert.match(reviewer, /If `specification-writing` is installed and a component specification is in scope, use its quality checklist/i)
   assert.match(specSkill, /exactly one canonical living specification for each verified/i)
   assert.match(specSkill, /Name each new specification with the `spec-` prefix/i)
   assert.match(specSkill, /Do not copy an old specification outline from them/i)
@@ -755,7 +769,7 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /load `specification-writing` through the native `skill` tool and author one `spec-<short-kebab-description>\.md`/i,
+    /use `specification-writing` when selected and installed; otherwise the analyst\/architect authors one `spec-<short-kebab-description>\.md`/i,
   )
   assert.match(
     normalizedPrompt,
@@ -767,11 +781,11 @@ test("documentation setup branches correctly for empty, existing, flat, and part
   )
   assert.match(
     normalizedPrompt,
-    /Use `specification-writing` to review each existing canonical component specification and update it when needed.*if no suitable page exists, create one `spec-<short-kebab-description>\.md` per verified component/i,
+    /Use `specification-writing` to review or author component specifications.*only when those Skills were selected and installed/i,
   )
   assert.match(
     normalizedPrompt,
-    /When the user chooses the existing documentation structure, do not copy either layout template.*Use `specification-writing` to review each existing canonical component specification/i,
+    /When the user chooses the existing documentation structure, do not copy either layout template.*Use `specification-writing` to review or author component specifications/i,
   )
   assert.match(
     normalizedPrompt,
@@ -802,7 +816,7 @@ test("API and event contracts are documented before implementation", async () =>
     "utf8",
   )
   assert.match(normalizedPrompt, /Map ER diagram, OpenAPI, and AsyncAPI paths.*those artifacts exist or are planned/i)
-  assert.match(normalizedPrompt, /Documentation-related Skills are classified dynamically from the full catalog.*API\/event contracts/i)
+  assert.match(normalizedPrompt, /A selected\/installed Skill for the task's scope is authoritative.*before generic agent guidance/i)
   assert.match(architect, /create or update the mapped AsyncAPI contract before implementation/i)
   assert.match(architect, /load `asyncapi-spec-generation` through the native `skill` tool/i)
   assert.match(techLead, /reviewer approval of the applicable AsyncAPI contract before implementation/i)
@@ -859,19 +873,19 @@ test("update mode reconciles existing template-derived setup files", () => {
   )
   assert.match(
     normalizedPrompt,
-    /carry forward the previously installed optional catalog-skill set by default/i,
+    /carry forward the previously installed catalog Skill set by default/i,
   )
   assert.match(
     normalizedPrompt,
-    /mark the previously installed optional catalog Skills as the recommended multi-select choices and carry them forward if the user gives no new selection/i,
+    /mark previously installed catalog Skills as recommended multi-select choices and carry them forward if the user gives no new selection/i,
   )
   assert.match(
     normalizedPrompt,
-    /An explicit "none" means add no optional Skills; it does not uninstall existing ones/i,
+    /An explicit "none" means add no new Skills; it does not uninstall existing ones/i,
   )
   assert.match(
     normalizedPrompt,
-    /refresh previously installed required and carried-forward optional catalog Skills from the current source when their catalog-derived core and supporting files are demonstrably unedited/i,
+    /refresh previously installed and carried-forward catalog Skills from the current source when their catalog-derived core and supporting files are demonstrably unedited/i,
   )
   assert.match(
     normalizedPrompt,

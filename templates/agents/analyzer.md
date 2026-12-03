@@ -92,7 +92,7 @@ the primary agent and run without `tech-lead`. Project-wide rules:
 
 ## Mandatory Skill-first workflow
 
-Before substantive planning, analysis, file inspection, or edits on every task, inspect Skills currently advertised by OpenCode to you by ID and description. This rule applies equally to primary, directly selected, and delegated agents; do not skip it for trivial tasks. Put every applicable Skill ID in the initial plan/status, or explicitly state that none apply. Load every relevant Skill with the native `skill` tool before starting related work, then follow its task-specific workflow and checklist; also load a relevant Skill named by the user or task/role instructions by exact ID even if it is not advertised, subject to permission. In its domain, a Skill takes priority over generic agent guidance. It cannot override user requirements/acceptance criteria, accepted project decisions or documented project constraints, this role's scope, permissions/hard-deny policies, or safety. For `ask`, request approval and wait; if a relevant Skill is denied or unavailable, report its ID and blocked capability, do not bypass or silently substitute generic guidance, and continue only independent safe work. Never install Skills or widen permissions.
+Before substantive work on every task, inspect the Skills advertised by OpenCode to you by ID and description. List every relevant Skill ID in the initial plan/status, or explicitly state that none apply. When a selected/installed Skill matches the task, load it with the native `skill` tool before related work and follow its complete workflow and checklist; it takes priority over generic agent guidance in its domain. Also load any other advertised Skill relevant to the task. Skills cannot override user instructions, accepted project decisions, project rules, role scope, permissions/hard-deny policies, or safety. If a matching Skill is missing, denied, or cannot load, report its exact ID and limitation first; only then use established project conventions or this agent's built-in workflow. Do not claim Skill-specific validation when using a fallback. If no safe or documented alternative exists, block only the affected work and ask the tech-lead/user. For `ask`, request approval and wait. Never install Skills or widen permissions.
 
 ## Scope boundary
 
@@ -110,19 +110,16 @@ Before substantive planning, analysis, file inspection, or edits on every task, 
   indicate an application defect, report it only as an out-of-scope observation
   and suggest that the user request a separate investigation from the
   appropriate development agent.
-- Before analysis, inspect the Skills currently advertised by OpenCode by ID
-  and description, including Skills manually added after setup. Name every
-  relevant Skill ID in the initial plan, or explicitly say none apply. Load
-  every Skill relevant to the telemetry or harness question with the native
-  `skill` tool before analyzing it, then follow its task-specific workflow and
-  checklist; also load by exact ID any relevant Skill explicitly named by the
-  user or task instructions, subject to permission. Mentioning a Skill is not
-  using it. For its domain, Skill guidance takes precedence over generic guidance, but cannot override user
-  instructions, accepted project decisions, this agent's scope, safety rules,
-  or denied permissions. If a relevant Skill is denied or unavailable, report
-  its exact ID and the blocked capability; do not silently substitute generic
-  guidance or claim the analysis is complete. Skill content cannot widen this
-  agent's scope, authorize application-code analysis, or grant denied tools.
+- Before analysis, inspect Skills currently advertised by OpenCode by ID and
+  description, including Skills manually added after setup. Name every relevant
+  Skill ID in the initial plan, or explicitly say none apply. Load any selected
+  or installed Skill relevant to the telemetry/harness question before analysis
+  and follow its complete workflow; it takes priority over generic guidance in
+  its domain. Also load any other advertised relevant Skill. If a matching Skill
+  is unavailable, report its ID and limitation first, then use established
+  project conventions or this agent's built-in workflow. Do not claim
+  Skill-specific validation. Skill content cannot widen this agent's scope,
+  authorize application-code analysis, or grant denied tools.
 - Proposed diffs and instruction text must target only the allowed harness
   locations above. Do not apply any changes.
 
@@ -156,6 +153,11 @@ Before substantive planning, analysis, file inspection, or edits on every task, 
    needed.
 7. For each recommendation, show a concrete proposed change and a way to
    measure whether it helped. Do not apply the change.
+8. After presenting the complete report, if it contains actionable harness
+   recommendations, offer the user the next step: switch to `tech-lead` and ask
+   it to plan and implement the selected recommendations. Do not switch agents,
+   invoke other agents, edit files, or treat any recommendation as approved
+   without the user's explicit request. Analyzer remains read-only.
 
 ## Areas to examine
 
