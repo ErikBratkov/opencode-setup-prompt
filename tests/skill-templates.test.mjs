@@ -65,3 +65,24 @@ test("Flutter and Vue 3 skill templates contain no external links", async () => 
     }
   }
 })
+
+test("commit-review and review-fixes share the review file location and markers", async () => {
+  const [review, fixes] = await Promise.all(
+    ["commit-review", "review-fixes"].map((id) => readFile(join(skillsRoot, id, "SKILL.md"), "utf8")),
+  )
+  const pathRule = (content) => content.split("\n").filter((line) => /^(SHA|REPO|DIR)=/.test(line))
+  assert.equal(pathRule(review).length, 3, "commit-review defines SHA, REPO, and DIR once")
+  assert.deepEqual(pathRule(fixes), pathRule(review), "both skills use the same review directory")
+
+  const search = (content) => content.split("\n").filter((line) => line.startsWith('if [ -d "$DIR" ]'))
+  assert.equal(search(review).length, 1, "commit-review has one review file search")
+  assert.deepEqual(search(fixes), search(review), "both skills search for review files the same way")
+  assert.match(search(review)[0], /-name "\$SHA-\*\.md"/, "the search matches files named after the commit")
+
+  assert.match(review, /^FILE="\$DIR\/\$SHA-[^"]*\.md"$/m, "commit-review names files $SHA-<time>.md")
+  assert.match(review, /`\*\.done\.md`/, "commit-review recognizes processed files by .done.md")
+  assert.match(fixes, /\$\{FILE%\.md\}\.done\.md/, "review-fixes marks processed files with .done.md")
+
+  assert.match(review, /^## Unlikely scenarios$/m, "commit-review writes an Unlikely scenarios section")
+  assert.match(fixes, /"Unlikely scenarios"/, "review-fixes recognizes the Unlikely scenarios section")
+})
