@@ -3,6 +3,7 @@
 This repository contains an OpenCode setup prompt, agent and plugin templates, and reusable skill templates.
 Everything in it can be changed by contributors under the same rules: skill, agent and plugin templates, the prompt, documentation, and repository configuration.
 Documentation, the prompt, templates, and skills are written in English.
+The one exception is `README.ru.md`, the Russian translation of `README.md`: change both files in the same commit and keep their content in sync.
 
 ## Skills
 
@@ -27,7 +28,7 @@ templates/skills/<skill-id>/
 
 1. Create or update `templates/skills/<skill-id>/SKILL.md`.
 2. Add supporting files only when they keep `SKILL.md` shorter and easier to scan.
-3. Update `README.md` only if the repository-level description or usage changes.
+3. Update `README.md` and `README.ru.md` only if the repository-level description or usage changes.
 4. Check the skill locally before committing.
 
 ## Prompt and agent templates
@@ -39,7 +40,7 @@ Changes to `opencode-setup-prompt.md`, `templates/agents/*.md`, and `templates/p
 - Keep one source for each rule: shared rules in the prompt's `.opencode/AGENTS.md` structure, role rules and runtime permissions in agent templates. Step 8 of the prompt is the single setup-verification checklist; do not duplicate it here.
 - `templates/documentation/` is a directory skeleton only: keep its catalog directories and `.gitkeep` markers, not copyable Markdown pages or specification outlines. Setup creates project documentation through the assigned agents, which follow matching Skills when selected and installed; component specifications use `specification-writing` when available.
 - When you add, move, or renumber a step in the prompt, update every reference to it (search for `Step N`) and the matching verification item in Step 8.
-- If a change affects how the repository is used, update `README.md` in a separate commit.
+- If a change affects how the repository is used, update `README.md` and `README.ru.md` in a separate commit.
 
 ## Test suite
 

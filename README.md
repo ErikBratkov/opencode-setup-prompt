@@ -1,5 +1,7 @@
 # OpenCode Setup Prompt
 
+English | [Русский](README.ru.md)
+
 Set up a repository for OpenCode V2. Run from the target Git repository with a configured provider:
 
 ```bash
@@ -13,6 +15,18 @@ Set up this project using https://github.com/mokforge/opencode-setup-prompt
 ```
 
 For a local copy, use `opencode-setup-prompt.md` instead of the URL. The setup configures OpenCode; it does not install application dependencies or bootstrap the app.
+
+## Commit cross-review
+
+The `commit-review` and `review-fixes` Skills split a review between two sessions: one reviews a commit, the other resolves the findings. To use them, select both when setup asks which Skills to install, or name them in an unattended setup request. In an already configured project, run the setup again to add them.
+
+1. Start a new OpenCode session and implement the feature as usual. Commit the result as exactly one commit, yourself or by explicitly asking the agent (agents do not commit without an explicit request). This is important, because the review covers a single commit.
+2. Start a second session next to the first one (a different model is strongly recommended) and prompt `@commit-review`.
+3. When the review is finished, close the second session and prompt `@review-fixes` in the first one.
+
+Optionally, add a commit ID to either call, for example `@commit-review a1b2c3d`. Without one, both Skills use `HEAD`. Instead of a commit ID, `@review-fixes` also accepts the path to a review file.
+
+Findings are stored outside the repository, in `~/.local/state/cross-review/` (or `$XDG_STATE_HOME/cross-review/` when that variable is set), so OpenCode may ask for permission to access that directory. If the review reports that the file was not saved, copy the review text into the first session together with `@review-fixes` before closing the second one. `review-fixes` does not commit the fixes.
 
 ## Optional components
 
